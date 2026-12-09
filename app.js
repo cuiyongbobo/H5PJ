@@ -464,7 +464,8 @@ function cancelSpeech() {
 
 function playRecording(key, button, rate = 1) {
   cancelSpeech();
-  const audio = new Audio(`./assets/pinyin/${key}.mp3`);
+  const file = key.includes(".") ? key : `${key}.mp3`;
+  const audio = new Audio(`./assets/pinyin/${file}`);
   recording = { audio, button };
   audio.defaultPlaybackRate = rate;
   audio.playbackRate = rate;
