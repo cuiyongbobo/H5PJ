@@ -8,7 +8,7 @@ const phonicsLessons = {
     singleVowels: true,
     cards: [
       ["a", "阿姨", "阿", "ā", "a1", "嘴巴张大，声音从嘴里直接出来。"],
-      ["o", "哦", "哦", "ó", "o2", "嘴唇拢成圆形，保持圆圆的口形。"],
+      ["o", "喔喔叫", "喔", "ō", "o1", "嘴唇拢成圆形，保持圆圆的口形。"],
       ["e", "白鹅", "鹅", "é", "e2", "嘴唇自然展开，舌头往后收一点。"],
     ],
   },
@@ -148,7 +148,7 @@ const letterRecordings = {
   g: "ge1", k: "ke1", h: "he1",
   j: "ji1", q: "qi1", x: "xi1",
   z: "zi1", c: "ci1", s: "si1",
-  zh: "zhi1", ch: "chi1", sh: "shi1", r: "ri4",
+  zh: "zhi1", ch: "chi1", sh: "shi1", r: "ri1",
   y: "yi1", w: "wu1",
   ai: "ai1", ei: "ei1", ui: "wei1",
   ao: "ao1", ou: "ou1", iu: "you1",
@@ -190,8 +190,9 @@ function practiceModes(modes, active, type, label) {
   </div>`;
 }
 
-function phonicsMarkup(item, lessons) {
+function phonicsMarkup(item, lessons, stage) {
   const { cards, blend, singleVowels } = phonicsLessons[item.id];
+  const stageMark = stage ? `<span class="stage-badge" aria-hidden="true">${stage}</span>` : "";
   const modes = [["learn", singleVowels ? "认韵母" : "听一听"], ["quiz", "听音选"]];
   if (blend) modes.push(["blend", "拼一拼"]);
   if (singleVowels) modes.push(["tones", "练声调"]);
@@ -202,13 +203,14 @@ function phonicsMarkup(item, lessons) {
   return `
     <section class="panel phonics-panel" aria-labelledby="phonics-heading">
       <div class="panel-header">
-        <h2 id="phonics-heading">学拼音</h2>
+        <h2 id="phonics-heading">${stageMark}拼一拼 · 练一练</h2>
         <label class="practice-select">换一课
           <select data-phonics-lesson>${lessons.filter((entry) => phonicsLessons[entry.id]).map((entry) =>
             `<option value="${entry.id}"${entry.id === item.id ? " selected" : ""}>${entry.number}　${entry.title}</option>`).join("")}
           </select>
         </label>
       </div>
+      <p class="phonics-intro">这里是练习区：听一听、拼一拼、选一选，选错可以再试。</p>
       ${practiceModes(modes, "learn", "phonics", "拼音练习")}
       <div class="phonics-stage" data-phonics-view="learn">
         <div class="sound-grid" role="group" aria-label="选择要练的拼音">

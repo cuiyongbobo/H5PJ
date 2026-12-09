@@ -1,6 +1,7 @@
 "use strict";
 
 const word = (text, pinyin, speech = text) => ({ text, pinyin, speech });
+const spelledWord = (text, pinyin, spell) => ({ text, pinyin, speech: text, spell });
 const question = (prompt, options, answer, hint, visual = null, speech = prompt) => ({
   prompt, options, answer, hint, visual, speech,
 });
