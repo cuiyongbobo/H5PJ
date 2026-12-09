@@ -30,21 +30,16 @@ const starCount = document.querySelector("#star-count");
 const speechStatus = document.querySelector("#speech-status");
 const storeKey = "learning-island-v2";
 const oldStoreKey = "learning-island-v1";
-const terms = { upper: "上册", lower: "下册" };
+const terms = { upper: "上册" };
 const courses = { chinese: chineseCourse, math: mathCourse };
 const allLessons = new Map();
 const catalog = [];
 const formerLessonLinks = new Map(Object.entries({
   hanzi: "cn-sun-moon", strokes: "cn-stroke-table", tones: "cn-aoe", pinyin: "cn-bpmf",
   finals: "cn-aieiui", nasals: "cn-front-nasal", phrases: "cn-autumn", story: "cn-crow",
-  seasons: "cn-seasons", radicals: "cn-lower-radical-list", "word-pairs": "cn-frog",
-  opposites: "cn-antithesis", counters: "cn-lower-garden-2", poetry: "cn-two-poems",
-  retell: "cn-monkey", "picture-talk": "cn-animals-rhyme", counting: "mt-village",
+  radicals: "cn-upper-radical-list", counting: "mt-village",
   compare: "mt-compare", "within-five": "mt-upper-review-2", sort: "mt-sort",
-  "within-ten": "mt-upper-review-4", solids: "mt-solid-shapes", "teen-numbers": "mt-ancient-count-1",
-  "make-ten": "mt-farm", "shape-change": "mt-fold-cut", "break-ten": "mt-buy-stationery",
-  "word-problems": "mt-meeting", "place-value": "mt-beans", "add-subtract": "mt-vertical",
-  "flat-shapes": "mt-flat-shapes",
+  "within-ten": "mt-upper-review-4", solids: "mt-solid-shapes",
 }));
 
 for (const [subject, course] of Object.entries(courses)) {
@@ -224,9 +219,6 @@ function drawHome(group) {
     <section class="catalog" aria-labelledby="catalog-heading">
       <div class="section-heading">
         <h2 id="catalog-heading">选一门课</h2>
-        <div class="term-selector" role="group" aria-label="选择上册或下册">
-          ${Object.entries(terms).map(([term, termLabel]) => `<button type="button" data-action="term" data-value="${term}" aria-pressed="${term === group.term}">${termLabel}</button>`).join("")}
-        </div>
       </div>
       <div class="subject-grid" role="group" aria-label="选择科目">
         ${catalog.filter((item) => item.term === group.term).map((item) => subjectCard(item, item === group)).join("")}
@@ -445,15 +437,13 @@ function drawAbout() {
     <div class="page-heading"><h1 tabindex="-1" data-view-heading>家长说明</h1></div>
     <section class="panel about-content">
       <h2>这套内容怎么用</h2>
-      <p>网页按统编人教版语文和北师大版数学一年级上下册的修订版目录编排。每课提供对应的讲解、例子和原创练习。学校实际使用的印次请以孩子手上的课本为准。</p>
+      <p>网页按统编人教版语文和北师大版数学一年级上册的修订版目录编排。每课提供对应的讲解、例子和原创练习。学校实际使用的印次请以孩子手上的课本为准。</p>
       <p>星星和学习记录保存在当前浏览器中。换设备、换浏览器或清除网页数据后，需要重新积累。朗读使用设备的普通话语音，在 iPad 上可用 Safari 打开。</p>
       <h2>教材参考</h2>
       <ul>
         <li><a href="https://www.sz.gov.cn/szzt2010/wgkzl/jcgk/jcygk/zdzcjc/content/post_8905786.html" target="_blank" rel="noopener">深圳市教育局公开选用目录（2021 秋至 2024 春）</a></li>
         <li><a href="https://www.renjiaoshe.com/jiaocai/2390.html" target="_blank" rel="noopener">统编语文一年级上册修订版目录</a></li>
-        <li><a href="https://edu.21cnjy.com/p-22105504.html" target="_blank" rel="noopener">统编语文一年级下册修订版目录</a></li>
         <li><a href="https://keben.app/book/0061" target="_blank" rel="noopener">北师大版数学一年级上册修订版原书预览</a></li>
-        <li><a href="https://keben.app/book/0062" target="_blank" rel="noopener">北师大版数学一年级下册修订版原书预览</a></li>
       </ul>
     </section>
   </div>`;
@@ -529,7 +519,6 @@ const actions = {
   about: () => go("/about"),
   group: (value) => go(value),
   subject: (value) => go(`/${value}/${route.group.term}`, `[data-action="subject"][data-value="${value}"]`),
-  term: (value) => go(`/${route.group.subject}/${value}`, `[data-action="term"][data-value="${value}"]`),
   lesson: (value) => go(`/lesson/${value}`),
   "course-home": () => {
     const item = route.item;
