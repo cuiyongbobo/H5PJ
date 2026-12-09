@@ -145,6 +145,7 @@ function mountWriting(panel, character) {
   context.lineJoin = "round";
   let mode = "demo";
   let completed = [];
+  let soloStrokes = [];
   let pointer = null;
   let ink = [];
   let animation = 0;
@@ -184,7 +185,13 @@ function mountWriting(panel, character) {
       context.setLineDash([]);
       dot(next[0], "#a34926", 2.4);
     }
-    for (const path of completed) line(path, "#6940c9", 3.4);
+    if (mode === "solo") {
+      for (const entry of soloStrokes) {
+        line(entry.points, entry.ok ? "#6940c9" : "#c85a32", 3.4);
+      }
+    } else {
+      for (const path of completed) line(path, "#6940c9", 3.4);
+    }
     line(ink, "#442787", 3.4);
     if (preview) {
       for (const path of preview) line(path, "#8752d3", 4);
@@ -194,8 +201,11 @@ function mountWriting(panel, character) {
   }
 
   function markSteps(active) {
+    const doneCount = mode === "solo" ? soloStrokes.length : completed.length;
     for (const [index, button] of stepButtons.entries()) {
-      button.classList.toggle("step-complete", index < completed.length);
+      const soloEntry = mode === "solo" ? soloStrokes[index] : null;
+      button.classList.toggle("step-complete", index < doneCount && (!soloEntry || soloEntry.ok));
+      button.classList.toggle("step-warn", Boolean(soloEntry && !soloEntry.ok));
       if (index === active) button.setAttribute("aria-current", "step");
       else button.removeAttribute("aria-current");
     }
@@ -211,23 +221,38 @@ function mountWriting(panel, character) {
     return `第 ${index + 1} 笔${name ? " · " + name : ""}`;
   }
 
-  function nextInstruction() {
+  function nextInstruction(customFeedback = null) {
     const isDemo = mode === "demo";
-    const next = strokes[completed.length];
-    markSteps(isDemo ? -1 : completed.length);
-    counter.textContent = isDemo ? `共 ${strokes.length} 笔` : `已写 ${completed.length} / ${strokes.length} 笔`;
+    const doneCount = mode === "solo" ? soloStrokes.length : completed.length;
+    const next = strokes[doneCount];
+    markSteps(isDemo ? -1 : doneCount);
+    counter.textContent = isDemo ? `共 ${strokes.length} 笔` : `已写 ${Math.min(doneCount, strokes.length)} / ${strokes.length} 笔`;
     progress.hidden = isDemo;
-    progress.value = completed.length;
+    progress.value = Math.min(doneCount, strokes.length);
     demo.hidden = !isDemo;
     hint.hidden = isDemo || !next;
     clear.hidden = isDemo;
     advance.hidden = isDemo || !!next || mode === "solo";
     advance.textContent = "试试自己写";
 
+    if (customFeedback) {
+      message(customFeedback.text, customFeedback.tone);
+      return;
+    }
     if (isDemo) message("点「播放整字」，跟着圆点看落笔方向。");
-    else if (!next) message(`写完啦！「${character}」的 ${strokes.length} 笔都按顺序通过了。`, "success");
-    else if (mode === "guided") message(`${strokeLabel(completed.length)}。从圆点出发，写完抬手。`);
-    else message(`轮到第 ${completed.length + 1} 笔。想一想从哪里开始。`);
+    else if (!next) {
+      if (mode === "solo") {
+        const wrongSteps = soloStrokes
+          .map((entry, index) => (entry.ok ? null : index + 1))
+          .filter((stepNumber) => stepNumber !== null && stepNumber <= strokes.length);
+        if (wrongSteps.length) {
+          message(`写完啦！第 ${wrongSteps.join("、")} 笔笔顺不对，可点「看笔顺」对照后再「重写」。`, "hint");
+          return;
+        }
+      }
+      message(`写完啦！「${character}」的 ${strokes.length} 笔都按顺序通过了。`, "success");
+    } else if (mode === "guided") message(`${strokeLabel(doneCount)}。从圆点出发，写完抬手。`);
+    else message(`轮到第 ${doneCount + 1} 笔。自由写写看，系统会帮你检查笔顺。`);
   }
 
   function stopPreview() {
@@ -241,6 +266,7 @@ function mountWriting(panel, character) {
     mode = selected;
     panel.dataset.writeMode = mode;
     completed = [];
+    soloStrokes = [];
     ink = [];
     pointer = null;
     for (const button of panel.querySelectorAll("button[data-write-mode]")) {
@@ -309,7 +335,7 @@ function mountWriting(panel, character) {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (mode === "demo" || pointer !== null || event.button !== 0 || preview || completed.length === strokes.length) return;
+    if (mode === "demo" || pointer !== null || event.button !== 0 || preview || (mode !== "solo" && completed.length === strokes.length)) return;
     pointer = event.pointerId;
     canvas.setPointerCapture(pointer);
     addPoint(event);
@@ -325,6 +351,32 @@ function mountWriting(panel, character) {
     if (pointer !== event.pointerId) return;
     addPoint(event);
     pointer = null;
+    if (mode === "solo") {
+      const step = soloStrokes.length;
+      const guide = strokes[step];
+      if (!guide) {
+        soloStrokes.push({ points: ink, ok: false });
+        nextInstruction({ text: `「${character}」共 ${strokes.length} 笔，多写了笔画。可点「重写」再试。`, tone: "hint" });
+      } else if (matchesStroke(ink, guide)) {
+        soloStrokes.push({ points: ink, ok: true });
+        nextInstruction();
+      } else {
+        soloStrokes.push({ points: ink, ok: false });
+        const expectedName = names?.[step] ? `「${names[step]}」` : "";
+        let text;
+        if (strokes.slice(step + 1).some((path) => matchesStroke(ink, path))) {
+          text = `笔顺不对：这一笔写早了，第 ${step + 1} 笔应先写${expectedName || "指定笔画"}。可继续写或点「重写」。`;
+        } else if (matchesStroke([...ink].reverse(), guide)) {
+          text = `笔顺不对：第 ${step + 1} 笔${expectedName}方向写反了。可继续写或点「重写」。`;
+        } else {
+          text = `笔顺不对：这一笔与第 ${step + 1} 笔${expectedName}不太一致。可继续写或点「重写」。`;
+        }
+        nextInstruction(soloStrokes.length < strokes.length ? { text, tone: "hint" } : null);
+      }
+      ink = [];
+      paint();
+      return;
+    }
     const step = completed.length;
     const guide = strokes[step];
     if (matchesStroke(ink, guide)) {
@@ -335,7 +387,7 @@ function mountWriting(panel, character) {
     } else if (strokes.slice(step + 1).some((path) => matchesStroke(ink, path))) {
       message(`这一笔写早了。先完成第 ${step + 1} 笔，点「看这一笔」找起点。`, "hint");
     } else {
-      const tip = mode === "guided" ? "从圆点出发，沿着虚线写。" : "可以点「看这一笔」再试。";
+      const tip = "从圆点出发，沿着虚线写。";
       message(`再试第 ${step + 1} 笔。${tip}`, "hint");
     }
     ink = [];
@@ -359,7 +411,10 @@ function mountWriting(panel, character) {
     }
     if (data.writeAudio) playRecording(data.writeAudio, button);
     if ("writeDemo" in data) demonstrate(0, strokes.length);
-    if ("writeHint" in data) demonstrate(completed.length, completed.length + 1);
+    if ("writeHint" in data) {
+      const step = mode === "solo" ? soloStrokes.length : completed.length;
+      if (step < strokes.length) demonstrate(step, step + 1);
+    }
     if ("writeClear" in data) restart();
     if ("writeAdvance" in data) {
       restart(mode === "demo" ? "guided" : "solo");

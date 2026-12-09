@@ -172,6 +172,7 @@ h1, h2, h3, p { margin: 0; }
 .writing-panel[data-write-mode="solo"] .writing-steps button { justify-content: center; }
 .writing-steps button[aria-current], .character-button[aria-pressed="true"] { border-color: #8c60ce; color: var(--purple-dark); background: var(--purple-light); }
 .writing-steps .step-complete { border-color: #8dc5a6; color: var(--mint-ink); background: var(--mint); }
+.writing-steps .step-warn { border-color: #e8a78c; color: var(--warm-ink); background: var(--warm); }
 .vocabulary-panel h3 { margin-block: 16px 8px; font-size: 1.03rem; }
 .vocabulary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
 .character-button { display: grid; place-items: center; min-height: 66px; padding: 8px 4px; font-size: 1.4rem; }
@@ -181,6 +182,7 @@ h1, h2, h3, p { margin: 0; }
 #writing-heading ruby { margin-left: .2em; font-size: 1.65rem; }
 .writing-feedback, .phonics-feedback { margin-block: 12px 4px; color: var(--muted); line-height: 1.55; font-weight: 650; }
 .writing-feedback[data-tone="hint"], .phonics-feedback[data-tone="hint"] { color: var(--warm-ink); }
+.writing-controls .writing-feedback[data-tone="hint"] { padding: 8px 11px; border: 1px solid #f2cab8; border-radius: 12px; background: #fff4ee; }
 .writing-feedback[data-tone="success"], .phonics-feedback[data-tone="success"] { color: var(--mint-ink); }
 
 .practice-select { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--muted); font-weight: 650; }
