@@ -309,7 +309,7 @@ function drawLesson(item) {
   const examples = item.examples.map((example) => {
     if (typeof example === "string") return `<div class="example">${html(example)}</div>`;
     return `<button type="button" class="example" data-action="speak" data-speech="${html(example.speech)}">
-      <ruby>${html(example.text)}<rt>${html(example.pinyin)}</rt></ruby>
+      <ruby>${html(example.text)}<rt>${pinyinDisplay(example.pinyin)}</rt></ruby>
       ${icon("listen")}
     </button>`;
   }).join("");
