@@ -248,7 +248,7 @@ function mountWriting(panel, character) {
         if (wrongSteps.length) {
           const summary = `写完啦！第 ${wrongSteps.join("、")} 笔笔顺不对，可点「看笔顺」对照后再「重写」。`;
           message(summary, "hint");
-          speak(summary, 0.65);
+          speak("写完啦，有笔画笔顺不对，可以点看笔顺对照后再重写。", 0.65);
           return;
         }
       }
@@ -362,7 +362,7 @@ function mountWriting(panel, character) {
         const extraText = `「${character}」共 ${strokes.length} 笔，多写了笔画。可点「重写」再试。`;
         soloStrokes.push({ points: ink, ok: false });
         nextInstruction({ text: extraText, tone: "hint" });
-        speak(extraText, 0.65);
+        speak("多写了笔画，可以点重写再试。", 0.65);
       } else if (matchesStroke(ink, guide)) {
         soloStrokes.push({ points: ink, ok: true });
         nextInstruction();
@@ -370,16 +370,20 @@ function mountWriting(panel, character) {
         soloStrokes.push({ points: ink, ok: false });
         const expectedName = names?.[step] ? `「${names[step]}」` : "";
         let text;
+        let spokenText;
         if (strokes.slice(step + 1).some((path) => matchesStroke(ink, path))) {
           text = `笔顺不对：这一笔写早了，第 ${step + 1} 笔应先写${expectedName || "指定笔画"}。可继续写或点「重写」。`;
+          spokenText = "笔顺不对，这一笔写早了，请按顺序写。";
         } else if (matchesStroke([...ink].reverse(), guide)) {
           text = `笔顺不对：第 ${step + 1} 笔${expectedName}方向写反了。可继续写或点「重写」。`;
+          spokenText = "笔顺不对，这一笔方向写反了，换一头落笔再试。";
         } else {
           text = `笔顺不对：这一笔与第 ${step + 1} 笔${expectedName}不太一致。可继续写或点「重写」。`;
+          spokenText = "笔顺不对，这一笔不太一样，可以点看这一笔。";
         }
         if (soloStrokes.length < strokes.length) {
           nextInstruction({ text, tone: "hint" });
-          speak(text, 0.65);
+          speak(spokenText, 0.65);
         } else {
           nextInstruction();
         }

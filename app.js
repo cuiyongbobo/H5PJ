@@ -454,7 +454,7 @@ function cancelSpeech() {
     const { audio, button } = recording;
     recording = null;
     audio.pause();
-    delete button.dataset.playing;
+    if (button) delete button.dataset.playing;
   }
   if (speaking) {
     speaking = null;
@@ -483,7 +483,27 @@ function playRecording(key, button, rate = 1) {
   });
 }
 
-function speak(message, rate = 0.8) {
+function speak(message, rate = 0.8, button = null) {
+  const mapped = typeof speechAudioMap !== "undefined" ? speechAudioMap[message] : null;
+  if (mapped) {
+    cancelSpeech();
+    const audio = new Audio(`./assets/speech/${mapped}`);
+    recording = { audio, button };
+    if (button) button.dataset.playing = "";
+
+    function finish() {
+      if (recording?.audio !== audio) return false;
+      recording = null;
+      if (button) delete button.dataset.playing;
+      return true;
+    }
+
+    audio.addEventListener("ended", finish, { once: true });
+    audio.play().catch(() => {
+      if (finish()) announce("音频暂时播不出来，请再点一次。");
+    });
+    return;
+  }
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
     announce("这个浏览器暂时无法朗读，可以先看屏幕上的文字。");
     return;
@@ -534,7 +554,7 @@ const actions = {
   review: () => changePage(),
   answer: (value, button) => answer(Number(value), button),
   next: advanceQuiz,
-  speak: (_, button) => speak(button.dataset.speech),
+  speak: (_, button) => speak(button.dataset.speech, 0.8, button),
   count: (_, button) => countStar(button),
 };
 
