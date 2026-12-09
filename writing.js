@@ -246,7 +246,9 @@ function mountWriting(panel, character) {
           .map((entry, index) => (entry.ok ? null : index + 1))
           .filter((stepNumber) => stepNumber !== null && stepNumber <= strokes.length);
         if (wrongSteps.length) {
-          message(`写完啦！第 ${wrongSteps.join("、")} 笔笔顺不对，可点「看笔顺」对照后再「重写」。`, "hint");
+          const summary = `写完啦！第 ${wrongSteps.join("、")} 笔笔顺不对，可点「看笔顺」对照后再「重写」。`;
+          message(summary, "hint");
+          speak(summary, 0.65);
           return;
         }
       }
@@ -357,8 +359,10 @@ function mountWriting(panel, character) {
       const step = soloStrokes.length;
       const guide = strokes[step];
       if (!guide) {
+        const extraText = `「${character}」共 ${strokes.length} 笔，多写了笔画。可点「重写」再试。`;
         soloStrokes.push({ points: ink, ok: false });
-        nextInstruction({ text: `「${character}」共 ${strokes.length} 笔，多写了笔画。可点「重写」再试。`, tone: "hint" });
+        nextInstruction({ text: extraText, tone: "hint" });
+        speak(extraText, 0.65);
       } else if (matchesStroke(ink, guide)) {
         soloStrokes.push({ points: ink, ok: true });
         nextInstruction();
@@ -373,7 +377,12 @@ function mountWriting(panel, character) {
         } else {
           text = `笔顺不对：这一笔与第 ${step + 1} 笔${expectedName}不太一致。可继续写或点「重写」。`;
         }
-        nextInstruction(soloStrokes.length < strokes.length ? { text, tone: "hint" } : null);
+        if (soloStrokes.length < strokes.length) {
+          nextInstruction({ text, tone: "hint" });
+          speak(text, 0.65);
+        } else {
+          nextInstruction();
+        }
       }
       ink = [];
       paint();

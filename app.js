@@ -483,7 +483,7 @@ function playRecording(key, button, rate = 1) {
   });
 }
 
-function speak(message) {
+function speak(message, rate = 0.8) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
     announce("这个浏览器暂时无法朗读，可以先看屏幕上的文字。");
     return;
@@ -492,7 +492,7 @@ function speak(message) {
   const chineseVoice = speechSynthesis.getVoices().find((voice) => /^zh[-_]CN$/i.test(voice.lang) && voice.localService);
   const utterance = new SpeechSynthesisUtterance(message.replace(/[＋+]/g, "加").replace(/－/g, "减").replace(/[＝=]/g, "等于"));
   utterance.lang = "zh-CN";
-  utterance.rate = 0.8;
+  utterance.rate = rate;
   if (chineseVoice) utterance.voice = chineseVoice;
   speaking = utterance;
   utterance.onend = () => { if (speaking === utterance) speaking = null; };
