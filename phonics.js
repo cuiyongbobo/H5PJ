@@ -143,7 +143,7 @@ const vowelTones = {
 };
 const letterRecordings = {
   a: "a1", o: "o1", e: "e1", i: "yi1", u: "wu1", "ü": "yu1",
-  b: "bo1", p: "po1", m: "mo1", f: "fo2",
+  b: "bo1", p: "po1", m: "mo1", f: "fo1",
   d: "de1", t: "te1", n: "ne1", l: "le1",
   g: "ge1", k: "ke1", h: "he1",
   j: "ji1", q: "qi1", x: "xi1",
