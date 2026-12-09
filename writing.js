@@ -276,7 +276,7 @@ function mountWriting(panel, character) {
     paint();
   }
 
-  function demonstrate(start, end) {
+  function demonstrate(start, end, strokeDuration = 600) {
     stopPreview();
     pointer = null;
     ink = [];
@@ -285,8 +285,10 @@ function mountWriting(panel, character) {
     message(`看${strokeLabel(start)}。`);
     let step = start;
     let startedAt = null;
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
-    const paths = strokes.slice(start, end).map((points) => resamplePath(points, 24));
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : strokeDuration;
+    const hold = duration > 600 ? 450 : 260;
+    const segments = duration > 600 ? 36 : 24;
+    const paths = strokes.slice(start, end).map((points) => resamplePath(points, segments));
 
     function frame(time) {
       if (!panel.isConnected) return;
@@ -303,7 +305,7 @@ function mountWriting(panel, character) {
       preview[step - start] = path.slice(0, visible);
       paint();
 
-      if (elapsed >= duration + 260) {
+      if (elapsed >= duration + hold) {
         step += 1;
         startedAt = null;
       }
@@ -422,7 +424,7 @@ function mountWriting(panel, character) {
     }
     if ("writeStroke" in data) {
       const index = Number(data.writeStroke);
-      demonstrate(index, index + 1);
+      demonstrate(index, index + 1, mode === "solo" ? 1400 : 600);
     }
   });
 
