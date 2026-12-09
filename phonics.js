@@ -141,6 +141,21 @@ const vowelTones = {
   u: ["wu", ["ū", "ú", "ǔ", "ù"]],
   ü: ["yu", ["ǖ", "ǘ", "ǚ", "ǜ"]],
 };
+const letterRecordings = {
+  a: "a1", o: "o1", e: "e1", i: "yi1", u: "wu1", "ü": "yu1",
+  b: "bo1", p: "po1", m: "mo1", f: "fo1",
+  d: "de1", t: "te1", n: "ne1", l: "le1",
+  g: "ge1", k: "ke1", h: "he1",
+  j: "ji1", q: "qi1", x: "xi1",
+  z: "zi1", c: "ci1", s: "si1",
+  zh: "zhi1", ch: "chi1", sh: "shi1", r: "ri4",
+  y: "yi1", w: "wu1",
+  ai: "ai1", ei: "ei1", ui: "wei1",
+  ao: "ao1", ou: "ou1", iu: "you1",
+  ie: "ye1", "üe": "yue1", er: "er2",
+  an: "an1", en: "en1", in: "yin1", un: "wen1", "ün": "yun1",
+  ang: "ang1", eng: "eng1", ing: "ying1", ong: "weng1",
+};
 const toneCues = [
   ["一声", "平平走", "level"],
   ["二声", "往上扬", "rising"],
@@ -269,9 +284,9 @@ function mountPhonics(panel, item, onPickLesson) {
       <p>${hint}</p>
       <div class="sound-example"><ruby>${char}<rt lang="zh-Latn">${pinyinDisplay(syllable)}</rt></ruby>
         ${word === char ? "" : `<span>「${word}」的「${char}」</span>`}
-        ${singleVowels ? `<button class="button ghost" type="button" data-sound-example>听例字</button>` : ""}
+        <button class="button ghost" type="button" data-sound-example>听例字</button>
       </div>`;
-    soundPlay.setAttribute("aria-label", singleVowels ? `慢读韵母 ${symbol}` : `慢读「${char}」`);
+    soundPlay.setAttribute("aria-label", singleVowels ? `慢读韵母 ${symbol}` : `慢读「${symbol}」`);
     if (!toneGrid) return;
     toneGrid.innerHTML = vowelToneSamples(symbol).map(({ label, tone, cue, shape, key }) => `
       <button type="button" class="tone-card" data-tone-audio="${key}" aria-label="${label} ${tone} ${cue}">
@@ -283,7 +298,7 @@ function mountPhonics(panel, item, onPickLesson) {
 
   function letterRecording(index) {
     const [symbol, , , , key] = cards[index];
-    return singleVowels ? vowelTones[symbol][0] + "1" : key;
+    return letterRecordings[symbol] ?? key;
   }
 
   function playQuestion(button) {
@@ -337,9 +352,9 @@ function mountPhonics(panel, item, onPickLesson) {
       ? vowelToneSamples(cards[soundIndex][0]).map(({ label, tone, cue, key }) => ({
         label, syllable: label, tone, key, hint: `留意声音怎么走：${cue}。`,
       }))
-      : cards.map(([label, , char, syllable, key, hint], index) => singleVowels
-        ? { label, syllable: label, key: letterRecording(index), hint }
-        : { label, char, syllable, key, hint });
+      : cards.map(([label, , , , , hint], index) => ({
+        label, syllable: label, key: letterRecording(index), hint,
+      }));
     order = questions.map((_, index) => index);
     for (let index = order.length - 1; index > 0; index -= 1) {
       const other = Math.floor(Math.random() * (index + 1));
