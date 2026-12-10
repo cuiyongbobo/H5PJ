@@ -37,6 +37,17 @@ function mountBookPages(container) {
     const status = page.querySelector("[role='status']");
     const retry = page.querySelector("button");
     const number = Number(page.dataset.textbookPage);
+    if (window.location.protocol === "file:") {
+      status.innerHTML = `直接双击打开本地文件（<code>file://</code>）时浏览器会拦截内嵌 PDF，请通过 GitHub Pages 或本地服务（<code>http://127.0.0.1:8765/</code>）访问；也可点下方按钮查看第 ${number} 页。`;
+      const link = document.createElement("a");
+      link.className = "button secondary";
+      link.href = `${upperChinesePdf}#page=${number + upperChinesePdfOffset}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = `查看课本第 ${number} 页`;
+      retry.replaceWith(link);
+      return;
+    }
     retry.hidden = true;
     status.textContent = `正在加载课本第 ${number} 页…`;
     let pdfPage;
