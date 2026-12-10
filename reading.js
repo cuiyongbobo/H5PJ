@@ -59,6 +59,12 @@ const upperChineseReading = {
 // The next entry marks the end of the current section. Page 111 is the afterword.
 const upperChinesePageStarts = [...Object.values(upperChineseReading).map(({ page }) => page), 111];
 
+const readingNarrations = new Set([
+  "cn-autumn", "cn-jiangnan", "cn-snow", "cn-four-seasons",
+  "cn-moon-boat", "cn-shadow", "cn-two-treasures",
+  "cn-tails", "cn-crow", "cn-rain-drops",
+]);
+
 // Public-domain poems transcribed against this edition, including the textbook's excerpt boundaries.
 const upperClassics = {
   "cn-jiangnan": {

@@ -177,6 +177,9 @@ h1, h2, h3, p { margin: 0; }
 .textbook-pages { display: grid; gap: 12px; margin-bottom: 20px; }
 .textbook-page { display: grid; align-content: center; justify-items: center; gap: 8px; aspect-ratio: 521.575 / 737.008; border: 1px solid var(--book-rule); background: #fff; }
 .textbook-page img { display: block; width: 100%; height: auto; }
+.reading-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; margin-bottom: 16px; color: var(--book-ink); }
+.reading-audio > span { font-size: .94rem; }
+.reading-audio audio { display: block; width: min(100%, 340px); max-width: 100%; height: 44px; }
 .textbook-page p { padding-inline: 10px; color: var(--muted); text-align: center; }
 .textbook-sheet .character-button { border: 1px solid var(--book-rule); border-radius: 3px; background: #fffefa; color: #292522; font-family: var(--book-type); }
 .textbook-sheet .character-button[aria-pressed="true"] { border-color: var(--book-ink); background: var(--book-tint); }
@@ -234,7 +237,6 @@ h1, h2, h3, p { margin: 0; }
 .writing-panel[data-write-mode="solo"] .writing-steps button { justify-content: center; }
 .writing-steps button[aria-current], .character-button[aria-pressed="true"] { border-color: #8c60ce; color: var(--purple-dark); background: var(--purple-light); }
 .writing-steps .step-complete { border-color: #8dc5a6; color: var(--mint-ink); background: var(--mint); }
-.writing-steps .step-warn { border-color: #e8a78c; color: var(--warm-ink); background: var(--warm); }
 .vocabulary-panel h3 { margin-block: 16px 8px; font-size: 1.03rem; }
 .vocabulary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
 .character-button { display: grid; place-items: center; min-height: 66px; padding: 8px 4px; font-size: 1.4rem; }

@@ -328,13 +328,21 @@ function mountLessonVocabulary(panel, groups) {
 
 function readingMarkup(item, entry) {
   const classic = upperClassics[item.id];
+  const narration = readingNarrations.has(item.id);
   const nextPage = upperChinesePageStarts[upperChinesePageStarts.indexOf(entry.page) + 1];
   const pages = Array.from({ length: nextPage - entry.page }, (_, index) => entry.page + index);
   return `<section class="panel reading-panel" aria-labelledby="reading-heading">
     <div class="panel-header">
       <h2 id="reading-heading">读课文</h2>
-      ${classic ? speakButton(classic.lines.join(""), `听《${html(classic.title)}》`, "textbook-link") : ""}
+      ${classic && !narration ? speakButton(classic.lines.join(""), `听《${html(classic.title)}》`, "textbook-link") : ""}
     </div>
+    ${narration ? `<div class="reading-audio">
+      <span>朗读课文</span>
+      <audio data-reading-audio controls preload="none" controlslist="nodownload noplaybackrate"
+        aria-label="朗读《${html(item.title)}》" src="./assets/reading/${item.id}.mp3">
+        你的浏览器暂时无法播放课文朗读。
+      </audio>
+    </div>` : ""}
     <div class="textbook-pages">${pages.map((page) => `
       <div class="textbook-page">
         <img src="./assets/textbook/p${String(page).padStart(3, "0")}.jpg" alt="${html(item.title)}，课本第 ${page} 页" loading="lazy">
@@ -372,6 +380,18 @@ function drawTextbookLesson(item, reading) {
       </footer>
     </article>
   </div>`;
+  const narration = main.querySelector("[data-reading-audio]");
+  if (narration) {
+    narration.addEventListener("play", () => {
+      if (recording?.audio === narration) return;
+      cancelSpeech();
+      recording = { audio: narration };
+    });
+    narration.addEventListener("ended", () => {
+      if (recording?.audio === narration) recording = null;
+    });
+    narration.addEventListener("error", () => announce("课文朗读暂时无法播放，请刷新页面后再试。"));
+  }
   if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item, (id) => go(`/lesson/${id}`));
   if (vocabulary) mountLessonVocabulary(main.querySelector(".vocabulary-panel"), vocabulary);
 }
