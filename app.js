@@ -151,7 +151,6 @@ function focusPage() {
 }
 
 function render() {
-  stopBookPages();
   for (const button of document.querySelectorAll(".site-nav button")) {
     if (button.dataset.action === route.page) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -337,10 +336,8 @@ function readingMarkup(item, entry) {
       ${classic ? speakButton(classic.lines.join(""), `听《${html(classic.title)}》`, "textbook-link") : ""}
     </div>
     <div class="textbook-pages">${pages.map((page) => `
-      <div class="textbook-page" data-textbook-page="${page}">
-        <canvas role="img" aria-label="${html(item.title)}，课本第 ${page} 页" hidden></canvas>
-        <p role="status">正在加载课本第 ${page} 页…</p>
-        <button class="button secondary" type="button" hidden>重新加载本页</button>
+      <div class="textbook-page">
+        <img src="./assets/textbook/p${String(page).padStart(3, "0")}.jpg" alt="${html(item.title)}，课本第 ${page} 页" loading="lazy">
       </div>`).join("")}</div>
     <div class="reading-guide">
       <p><strong>跟着读</strong> ${html(entry.guide)}</p>
@@ -375,7 +372,6 @@ function drawTextbookLesson(item, reading) {
       </footer>
     </article>
   </div>`;
-  mountBookPages(main.querySelector(".textbook-pages"));
   if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item, (id) => go(`/lesson/${id}`));
   if (vocabulary) mountLessonVocabulary(main.querySelector(".vocabulary-panel"), vocabulary);
 }
@@ -412,7 +408,6 @@ function drawLesson(item) {
 }
 
 function drawQuiz() {
-  stopBookPages();
   const { item } = route;
   const count = item.questions.length;
   const current = item.questions[quiz.index];

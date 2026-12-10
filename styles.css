@@ -176,7 +176,7 @@ h1, h2, h3, p { margin: 0; }
 .textbook-heading rt { color: var(--muted); font: 500 .47em/1.1 system-ui, sans-serif; }
 .textbook-pages { display: grid; gap: 12px; margin-bottom: 20px; }
 .textbook-page { display: grid; align-content: center; justify-items: center; gap: 8px; aspect-ratio: 521.575 / 737.008; border: 1px solid var(--book-rule); background: #fff; }
-.textbook-page canvas { display: block; width: 100%; height: auto; }
+.textbook-page img { display: block; width: 100%; height: auto; }
 .textbook-page p { padding-inline: 10px; color: var(--muted); text-align: center; }
 .textbook-sheet .character-button { border: 1px solid var(--book-rule); border-radius: 3px; background: #fffefa; color: #292522; font-family: var(--book-type); }
 .textbook-sheet .character-button[aria-pressed="true"] { border-color: var(--book-ink); background: var(--book-tint); }
