@@ -307,11 +307,38 @@ function mountLessonVocabulary(panel, groups) {
   });
 }
 
+function readingMarkup(item, entry, stage) {
+  const classic = upperClassics[item.id];
+  const textbookUrl = (page) => `${upperChinesePdf}#page=${page + 5}`;
+  return `<section class="panel reading-panel" aria-labelledby="reading-heading">
+    <div class="panel-header">
+      <h2 id="reading-heading">${stageBadge(stage)}读课文</h2>
+      <a class="button secondary reading-book-link" href="${textbookUrl(entry.page)}" target="_blank" rel="noopener">${icon("book")}打开课本原页</a>
+    </div>
+    <p class="reading-page">课本第 ${entry.page} 页</p>
+    ${classic ? `<div class="reading-classic" aria-labelledby="classic-title">
+      <div class="panel-header">
+        <div><h3 id="classic-title">${html(classic.title)}</h3><p>${html(classic.author)}${classic.page === entry.page ? "" : ` · 第 ${classic.page} 页`}</p></div>
+        ${speakButton(classic.lines.join(""), "听全诗")}
+      </div>
+      <div class="reading-lines" role="group" aria-label="逐句跟读">
+        ${classic.lines.map((line) => speakButton(line, html(line), "reading-line")).join("")}
+      </div>
+    </div>` : ""}
+    <div class="reading-guide">
+      <p><strong>跟着读</strong> ${html(entry.guide)}</p>
+      ${entry.task ? `<p><strong>读完试一试</strong> ${html(entry.task)}</p>` : ""}
+    </div>
+  </section>`;
+}
+
 function drawLesson(item) {
   const hasPhonics = Object.hasOwn(phonicsLessons, item.id);
   const vocabulary = lessonCharacters[item.id];
-  // 每课按「讲 → 例 → 练 → 写 → 测」排列，只列出本课真正有的环节，编号连续不跳号。
-  const stages = [{ key: "learn", label: "学一学" }];
+  const reading = item.group.term === "upper" ? upperChineseReading[item.id] : null;
+  const stages = [];
+  if (reading) stages.push({ key: "reading", label: "读课文" });
+  stages.push({ key: "learn", label: "学一学" });
   if (hasPhonics) stages.push({ key: "phonics", label: "拼一拼 · 练一练" });
   if (item.activity) stages.push({ key: "activity", label: "数一数" });
   if (vocabulary) stages.push({ key: "writing", label: "写一写" });
@@ -341,6 +368,7 @@ function drawLesson(item) {
   main.innerHTML = `<div class="page-view ${item.group.subject}">
     ${lessonHeader(item)}
     ${lessonPath}
+    ${reading ? readingMarkup(item, reading, stageNumber("reading")) : ""}
     <section class="panel" aria-labelledby="lesson-explanation">
       <div class="panel-header"><h2 id="lesson-explanation">${stageBadge(stageNumber("learn"))}学一学</h2>${speakButton(item.explanation)}</div>
       <div class="lesson-explain">
@@ -471,7 +499,7 @@ function drawAbout() {
     <div class="page-heading"><h1 tabindex="-1" data-view-heading>家长说明</h1></div>
     <section class="panel about-content">
       <h2>这套内容怎么用</h2>
-      <p>网页按统编人教版语文和北师大版数学一年级上册的修订版目录编排。每课提供对应的讲解、例子和原创练习。学校实际使用的印次请以孩子手上的课本为准。</p>
+      <p>网页按统编人教版语文和北师大版数学一年级上册的修订版目录编排。语文课可先在「读课文」打开教材对应页，再看讲解和做练习。学校实际使用的印次请以孩子手上的课本为准。</p>
       <p>星星和学习记录保存在当前浏览器中。换设备、换浏览器或清除网页数据后，需要重新积累。朗读使用设备的普通话语音，在 iPad 上可用 Safari 打开。</p>
       <h2>教材参考</h2>
       <ul>

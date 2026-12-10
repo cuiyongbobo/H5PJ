@@ -149,6 +149,16 @@ h1, h2, h3, p { margin: 0; }
 .lesson-path ol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; margin: 0; padding: 0; list-style: none; }
 .lesson-path li { display: inline-flex; align-items: center; gap: 6px; font-size: .93rem; font-weight: 750; white-space: nowrap; }
 .lesson-path .stage-badge { width: 22px; height: 22px; font-size: .78rem; }
+.reading-book-link { text-decoration: none; }
+.reading-page { color: var(--muted); font-weight: 650; margin-bottom: 14px; }
+.reading-guide { display: grid; gap: 8px; font-size: 1.04rem; line-height: 1.7; }
+.reading-guide strong { color: var(--purple-dark); margin-right: .32em; }
+.reading-classic { margin-bottom: 16px; padding: clamp(12px, 3vw, 20px); border-radius: 16px; background: #faf7ff; }
+.reading-classic h3 { font-size: 1.3rem; margin-bottom: 3px; }
+.reading-classic p { color: var(--muted); }
+.reading-lines { display: grid; gap: 5px; max-width: 420px; }
+.reading-line { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 6px 9px; border: 1px solid #e8def8; border-radius: 10px; text-align: left; background: var(--surface); color: var(--purple-dark); font-size: 1.16rem; }
+.reading-line .icon { width: 17px; height: 17px; }
 .lesson-explain { padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px; background: #f7f5fc; }
 .section-label { margin: 0 0 8px; color: var(--subject-ink); font-size: .87rem; font-weight: 800; }
 .explanation { font-size: clamp(1.1rem, 2.6vw, 1.34rem); line-height: 1.9; }
