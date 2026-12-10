@@ -151,6 +151,7 @@ function focusPage() {
 }
 
 function render() {
+  stopBookPages();
   for (const button of document.querySelectorAll(".site-nav button")) {
     if (button.dataset.action === route.page) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -328,20 +329,19 @@ function mountLessonVocabulary(panel, groups) {
 
 function readingMarkup(item, entry) {
   const classic = upperClassics[item.id];
-  const showClassicTitle = classic && classic.title !== item.title;
+  const nextPage = upperChinesePageStarts[upperChinesePageStarts.indexOf(entry.page) + 1];
+  const pages = Array.from({ length: nextPage - entry.page }, (_, index) => entry.page + index);
   return `<section class="panel reading-panel" aria-labelledby="reading-heading">
     <div class="panel-header">
       <h2 id="reading-heading">读课文</h2>
-      <a class="textbook-link" href="${upperChinesePdf}#page=${entry.page + 5}" target="_blank" rel="noopener">${icon("book")}打开课本原页</a>
+      ${classic ? speakButton(classic.lines.join(""), `听《${html(classic.title)}》`, "textbook-link") : ""}
     </div>
-    ${classic ? `<figure class="reading-classic" aria-labelledby="${showClassicTitle ? "classic-title" : "textbook-title"}">
-      <figcaption>
-        ${showClassicTitle ? `<h3 id="classic-title">${html(classic.title)}</h3>` : ""}
-        <p class="classic-author">${html(classic.author)}${classic.page === entry.page ? "" : ` · 第 ${classic.page} 页`}</p>
-      </figcaption>
-      <p class="reading-lines">${classic.lines.map((line, index) => annotatedText(line, classic.pinyin?.[index])).join("<br>")}</p>
-      ${speakButton(classic.lines.join(""), "听全诗", "textbook-link")}
-    </figure>` : ""}
+    <div class="textbook-pages">${pages.map((page) => `
+      <div class="textbook-page" data-textbook-page="${page}">
+        <canvas role="img" aria-label="${html(item.title)}，课本第 ${page} 页" hidden></canvas>
+        <p role="status">正在加载课本第 ${page} 页…</p>
+        <button class="button secondary" type="button" hidden>重新加载本页</button>
+      </div>`).join("")}</div>
     <div class="reading-guide">
       <p><strong>跟着读</strong> ${html(entry.guide)}</p>
       ${entry.task ? `<p><strong>读完试一试</strong> ${html(entry.task)}</p>` : ""}
@@ -349,13 +349,13 @@ function readingMarkup(item, entry) {
   </section>`;
 }
 
-function exampleMarkup(example, textbook = false) {
+function exampleMarkup(example) {
   if (typeof example === "string") return `<p class="example note">${html(example)}</p>`;
   return `<button type="button" class="example" data-action="speak" data-speech="${html(example.speech)}" aria-label="听${html(example.text)}的读音">
       <span class="example-word"><ruby>${html(example.text)}<rt>${pinyinDisplay(example.pinyin)}</rt></ruby></span>
       ${example.note ? `<span class="example-note">${html(example.note)}</span>` : ""}
       ${example.spell ? `<span class="example-spell">拼一拼：${pinyinDisplay(example.spell)}，拼成 ${pinyinDisplay(example.pinyin)}</span>` : ""}
-      ${textbook ? icon("listen") : `<span class="example-listen">${icon("listen")}听读音</span>`}
+      <span class="example-listen">${icon("listen")}听读音</span>
     </button>`;
 }
 
@@ -367,14 +367,6 @@ function drawTextbookLesson(item, reading) {
     <article class="textbook-sheet${hasPhonics ? " textbook-phonics" : ""}" aria-labelledby="textbook-title">
       ${textbookHeading(item, hasPhonics)}
       ${readingMarkup(item, reading)}
-      <section class="panel" aria-labelledby="lesson-explanation">
-        <div class="panel-header">
-          <h2 id="lesson-explanation">学一学</h2>
-          ${speakButton(item.explanation, "听讲解", "textbook-link")}
-        </div>
-        <p class="explanation">${html(item.explanation)}</p>
-        <div class="examples"><div class="example-list">${item.examples.map((example) => exampleMarkup(example, true)).join("")}</div></div>
-      </section>
       ${hasPhonics ? phonicsMarkup(item, item.group.lessons) : ""}
       ${vocabulary ? lessonVocabularyMarkup(vocabulary) : ""}
       <footer class="textbook-footer">
@@ -383,6 +375,7 @@ function drawTextbookLesson(item, reading) {
       </footer>
     </article>
   </div>`;
+  mountBookPages(main.querySelector(".textbook-pages"));
   if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item, (id) => go(`/lesson/${id}`));
   if (vocabulary) mountLessonVocabulary(main.querySelector(".vocabulary-panel"), vocabulary);
 }
@@ -419,6 +412,7 @@ function drawLesson(item) {
 }
 
 function drawQuiz() {
+  stopBookPages();
   const { item } = route;
   const count = item.questions.length;
   const current = item.questions[quiz.index];
@@ -426,7 +420,7 @@ function drawQuiz() {
     { length: current.visual[1] }, () => `<span role="img" aria-label="${current.visual[0] === "★" ? "星星" : "积木"}">${current.visual[0]}</span>`,
   ).join("")}</div>` : "";
   main.innerHTML = `<div class="page-view ${item.group.subject}">
-    <button class="button ghost" type="button" data-action="review">返回讲解</button>
+    <button class="button ghost" type="button" data-action="review">${upperChineseReading[item.id] ? "返回课文" : "返回讲解"}</button>
     <section class="panel quiz-panel" aria-labelledby="question-heading">
       <div class="quiz-progress">
         <span>${item.title} · 第 ${quiz.index + 1} / ${count} 题</span>
@@ -526,7 +520,7 @@ function drawAbout() {
     <div class="page-heading"><h1 tabindex="-1" data-view-heading>家长说明</h1></div>
     <section class="panel about-content">
       <h2>这套内容怎么用</h2>
-      <p>网页按统编人教版语文和北师大版数学一年级上册的修订版目录编排。语文课可先在「读课文」打开教材对应页，再看讲解和做练习。学校实际使用的印次请以孩子手上的课本为准。</p>
+      <p>网页按统编人教版语文和北师大版数学一年级上册的修订版目录编排。语文课的「读课文」直接显示对应教材原页，再往下可做练习。学校实际使用的印次请以孩子手上的课本为准。</p>
       <p>星星和学习记录保存在当前浏览器中。换设备、换浏览器或清除网页数据后，需要重新积累。朗读使用设备的普通话语音，在 iPad 上可用 Safari 打开。</p>
       <h2>教材参考</h2>
       <ul>

@@ -2,6 +2,7 @@
 
 // In the 2024 revised PEP book PDF, the file page number is the printed page number plus five.
 const upperChinesePdf = "https://media.keben.app/0aa8ffea0bc677ada4556601a54b208b786bc430a745455493158454703b685b.pdf";
+const upperChinesePdfOffset = 5;
 
 const upperChineseReading = {
   "cn-identity": { page: 2, guide: "先看看图里有哪些人，再读下一页的三句话。", task: "找一找哪一句把不同民族比作一家人，再用自己的话说说它的意思。" },
@@ -55,31 +56,29 @@ const upperChineseReading = {
   "cn-upper-radical-list": { page: 110, guide: "先看偏旁的形状和名称，再读同一行的例字，指出偏旁在字的哪个位置。" },
 };
 
+// The next entry marks the end of the current section. Page 111 is the afterword.
+const upperChinesePageStarts = [...Object.values(upperChineseReading).map(({ page }) => page), 111];
+
 // Public-domain poems transcribed against this edition, including the textbook's excerpt boundaries.
 const upperClassics = {
   "cn-jiangnan": {
-    title: "江南", titlePinyin: "jiāng nán", author: "汉乐府", page: 62,
+    title: "江南", titlePinyin: "jiāng nán", page: 62,
     lines: ["江南可采莲，", "莲叶何田田。", "鱼戏莲叶间。", "鱼戏莲叶东，", "鱼戏莲叶西，", "鱼戏莲叶南，", "鱼戏莲叶北。"],
-    pinyin: ["jiāng nán kě cǎi lián", "lián yè hé tián tián", "yú xì lián yè jiān",
-      "yú xì lián yè dōng", "yú xì lián yè xī", "yú xì lián yè nán", "yú xì lián yè běi"],
   },
   "cn-upper-garden-1": {
-    title: "咏鹅", author: "唐 · 骆宾王", page: 16,
+    title: "咏鹅", page: 16,
     lines: ["鹅，鹅，鹅，", "曲项向天歌。", "白毛浮绿水，", "红掌拨清波。"],
   },
   "cn-upper-garden-4": {
-    title: "悯农（其二）", author: "唐 · 李绅", page: 58,
+    title: "悯农（其二）", page: 58,
     lines: ["锄禾日当午，", "汗滴禾下土。", "谁知盘中餐，", "粒粒皆辛苦。"],
-    pinyin: ["chú hé rì dāng wǔ", "hàn dī hé xià tǔ", "shuí zhī pán zhōng cān", "lì lì jiē xīn kǔ"],
   },
   "cn-upper-garden-6": {
-    title: "古朗月行（节选）", author: "唐 · 李白", page: 82,
+    title: "古朗月行（节选）", page: 82,
     lines: ["小时不识月，", "呼作白玉盘。", "又疑瑶台镜，", "飞在青云端。"],
-    pinyin: ["xiǎo shí bù shí yuè", "hū zuò bái yù pán", "yòu yí yáo tái jìng", "fēi zài qīng yún duān"],
   },
   "cn-upper-garden-8": {
-    title: "风", author: "唐 · 李峤", page: 102,
+    title: "风", page: 102,
     lines: ["解落三秋叶，", "能开二月花。", "过江千尺浪，", "入竹万竿斜。"],
-    pinyin: ["jiě luò sān qiū yè", "néng kāi èr yuè huā", "guò jiāng qiān chǐ làng", "rù zhú wàn gān xié"],
   },
 };
