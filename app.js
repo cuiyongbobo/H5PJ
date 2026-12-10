@@ -253,6 +253,25 @@ function lessonHeader(item) {
     </div>`;
 }
 
+function annotatedText(text, pinyin) {
+  if (!pinyin) return html(text);
+  const syllables = pinyin.split(" ");
+  let index = 0;
+  return html(text).replace(/\p{Script=Han}/gu, (character) =>
+    `<ruby>${character}<rt lang="zh-Latn">${pinyinDisplay(syllables[index++])}</rt></ruby>`);
+}
+
+function textbookHeading(item, hasPhonics) {
+  const title = hasPhonics ? pinyinDisplay(item.title) : annotatedText(item.title, upperClassics[item.id]?.titlePinyin);
+  return `<header class="textbook-heading">
+    <p class="textbook-unit">${html(item.unitTitle)}</p>
+    <h1 id="textbook-title" tabindex="-1" data-view-heading>
+      ${item.number ? `<span class="textbook-number">${item.number}</span>` : ""}
+      <span${hasPhonics ? ' lang="zh-Latn"' : ""}>${title}</span>
+    </h1>
+  </header>`;
+}
+
 function stageBadge(number) {
   return `<span class="stage-badge" aria-hidden="true">${number}</span>`;
 }
@@ -268,10 +287,10 @@ function drawActivity(activity, stage) {
   </section>`;
 }
 
-function lessonVocabularyMarkup(groups, stage) {
+function lessonVocabularyMarkup(groups) {
   const labels = ["会认", "会写"];
   return `<section class="panel vocabulary-panel" aria-labelledby="vocabulary-heading">
-    <div class="panel-header"><h2 id="vocabulary-heading">${stageBadge(stage)}写一写</h2></div>
+    <div class="panel-header"><h2 id="vocabulary-heading">写一写</h2></div>
     <p class="phonics-prompt">点一个字，看笔顺、跟着写。</p>
     ${groups.map((entries, group) => entries.length ? `
       <h3 id="vocabulary-group-${group}">${labels[group]}</h3>
@@ -307,24 +326,22 @@ function mountLessonVocabulary(panel, groups) {
   });
 }
 
-function readingMarkup(item, entry, stage) {
+function readingMarkup(item, entry) {
   const classic = upperClassics[item.id];
-  const textbookUrl = (page) => `${upperChinesePdf}#page=${page + 5}`;
+  const showClassicTitle = classic && classic.title !== item.title;
   return `<section class="panel reading-panel" aria-labelledby="reading-heading">
     <div class="panel-header">
-      <h2 id="reading-heading">${stageBadge(stage)}读课文</h2>
-      <a class="button secondary reading-book-link" href="${textbookUrl(entry.page)}" target="_blank" rel="noopener">${icon("book")}打开课本原页</a>
+      <h2 id="reading-heading">读课文</h2>
+      <a class="textbook-link" href="${upperChinesePdf}#page=${entry.page + 5}" target="_blank" rel="noopener">${icon("book")}打开课本原页</a>
     </div>
-    <p class="reading-page">课本第 ${entry.page} 页</p>
-    ${classic ? `<div class="reading-classic" aria-labelledby="classic-title">
-      <div class="panel-header">
-        <div><h3 id="classic-title">${html(classic.title)}</h3><p>${html(classic.author)}${classic.page === entry.page ? "" : ` · 第 ${classic.page} 页`}</p></div>
-        ${speakButton(classic.lines.join(""), "听全诗")}
-      </div>
-      <div class="reading-lines" role="group" aria-label="逐句跟读">
-        ${classic.lines.map((line) => speakButton(line, html(line), "reading-line")).join("")}
-      </div>
-    </div>` : ""}
+    ${classic ? `<figure class="reading-classic" aria-labelledby="${showClassicTitle ? "classic-title" : "textbook-title"}">
+      <figcaption>
+        ${showClassicTitle ? `<h3 id="classic-title">${html(classic.title)}</h3>` : ""}
+        <p class="classic-author">${html(classic.author)}${classic.page === entry.page ? "" : ` · 第 ${classic.page} 页`}</p>
+      </figcaption>
+      <p class="reading-lines">${classic.lines.map((line, index) => annotatedText(line, classic.pinyin?.[index])).join("<br>")}</p>
+      ${speakButton(classic.lines.join(""), "听全诗", "textbook-link")}
+    </figure>` : ""}
     <div class="reading-guide">
       <p><strong>跟着读</strong> ${html(entry.guide)}</p>
       ${entry.task ? `<p><strong>读完试一试</strong> ${html(entry.task)}</p>` : ""}
@@ -332,63 +349,73 @@ function readingMarkup(item, entry, stage) {
   </section>`;
 }
 
-function drawLesson(item) {
-  const hasPhonics = Object.hasOwn(phonicsLessons, item.id);
-  const vocabulary = lessonCharacters[item.id];
-  const reading = item.group.term === "upper" ? upperChineseReading[item.id] : null;
-  const stages = [];
-  if (reading) stages.push({ key: "reading", label: "读课文" });
-  stages.push({ key: "learn", label: "学一学" });
-  if (hasPhonics) stages.push({ key: "phonics", label: "拼一拼 · 练一练" });
-  if (item.activity) stages.push({ key: "activity", label: "数一数" });
-  if (vocabulary) stages.push({ key: "writing", label: "写一写" });
-  stages.push({ key: "quiz", label: "做练习" });
-  const stageNumber = (key) => stages.findIndex((stage) => stage.key === key) + 1;
-  const lessonPath = `<nav class="lesson-path" aria-label="这一课的学习顺序">
-      <p class="lesson-path-label">这一课这样学 · 从上往下</p>
-      <ol>${stages.map((stage, index) => `<li>${stageBadge(index + 1)}${html(stage.label)}</li>`).join("")}</ol>
-    </nav>`;
-  const letters = hasPhonics ? `<div class="lesson-letters"><span>本课字母</span>${item.title.split(/\s+/).map((letter) => `<strong lang="zh-Latn">${html(letter)}</strong>`).join("")}</div>` : "";
-  const examplesHint = hasPhonics
-    ? (phonicsLessons[item.id].singleVowels
-        ? "本课字母不带调号。下面例字读音上的小帽子是声调，不是新字母。"
-        : "先看本课字母，再听例字的完整音节：声母、韵母和声调连起来读。")
-    : "";
-  const canListen = item.examples.some((example) => typeof example !== "string");
-  const examplesLead = canListen ? "看例子 · 点一下听读音，不用选答案" : "看例子 · 自己读一读，不用选答案";
-  const examples = item.examples.map((example) => {
-    if (typeof example === "string") return `<div class="example note">${html(example)}</div>`;
-    return `<button type="button" class="example" data-action="speak" data-speech="${html(example.speech)}" aria-label="听${html(example.text)}的读音">
+function exampleMarkup(example, textbook = false) {
+  if (typeof example === "string") return `<p class="example note">${html(example)}</p>`;
+  return `<button type="button" class="example" data-action="speak" data-speech="${html(example.speech)}" aria-label="听${html(example.text)}的读音">
       <span class="example-word"><ruby>${html(example.text)}<rt>${pinyinDisplay(example.pinyin)}</rt></ruby></span>
       ${example.note ? `<span class="example-note">${html(example.note)}</span>` : ""}
       ${example.spell ? `<span class="example-spell">拼一拼：${pinyinDisplay(example.spell)}，拼成 ${pinyinDisplay(example.pinyin)}</span>` : ""}
-      <span class="example-listen">${icon("listen")}听读音</span>
+      ${textbook ? icon("listen") : `<span class="example-listen">${icon("listen")}听读音</span>`}
     </button>`;
-  }).join("");
+}
+
+function drawTextbookLesson(item, reading) {
+  const hasPhonics = Object.hasOwn(phonicsLessons, item.id);
+  const vocabulary = lessonCharacters[item.id];
+  main.innerHTML = `<div class="page-view chinese textbook-view">
+    <button class="button ghost textbook-return" type="button" data-action="course-home">返回课程</button>
+    <article class="textbook-sheet${hasPhonics ? " textbook-phonics" : ""}" aria-labelledby="textbook-title">
+      ${textbookHeading(item, hasPhonics)}
+      ${readingMarkup(item, reading)}
+      <section class="panel" aria-labelledby="lesson-explanation">
+        <div class="panel-header">
+          <h2 id="lesson-explanation">学一学</h2>
+          ${speakButton(item.explanation, "听讲解", "textbook-link")}
+        </div>
+        <p class="explanation">${html(item.explanation)}</p>
+        <div class="examples"><div class="example-list">${item.examples.map((example) => exampleMarkup(example, true)).join("")}</div></div>
+      </section>
+      ${hasPhonics ? phonicsMarkup(item, item.group.lessons) : ""}
+      ${vocabulary ? lessonVocabularyMarkup(vocabulary) : ""}
+      <footer class="textbook-footer">
+        <span>课本第 ${reading.page} 页</span>
+        <button class="button secondary" type="button" data-action="quiz">${icon("pencil")}做练习</button>
+      </footer>
+    </article>
+  </div>`;
+  if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item, (id) => go(`/lesson/${id}`));
+  if (vocabulary) mountLessonVocabulary(main.querySelector(".vocabulary-panel"), vocabulary);
+}
+
+function drawLesson(item) {
+  const reading = upperChineseReading[item.id];
+  if (reading) {
+    drawTextbookLesson(item, reading);
+    return;
+  }
+  const stages = ["学一学", ...(item.activity ? ["数一数"] : []), "做练习"];
+  const canListen = item.examples.some((example) => typeof example !== "string");
+  const examplesLead = canListen ? "看例子 · 点一下听读音，不用选答案" : "看例子 · 自己读一读，不用选答案";
   main.innerHTML = `<div class="page-view ${item.group.subject}">
     ${lessonHeader(item)}
-    ${lessonPath}
-    ${reading ? readingMarkup(item, reading, stageNumber("reading")) : ""}
+    <nav class="lesson-path" aria-label="这一课的学习顺序">
+      <p class="lesson-path-label">这一课这样学 · 从上往下</p>
+      <ol>${stages.map((label, index) => `<li>${stageBadge(index + 1)}${html(label)}</li>`).join("")}</ol>
+    </nav>
     <section class="panel" aria-labelledby="lesson-explanation">
-      <div class="panel-header"><h2 id="lesson-explanation">${stageBadge(stageNumber("learn"))}学一学</h2>${speakButton(item.explanation)}</div>
+      <div class="panel-header"><h2 id="lesson-explanation">${stageBadge(1)}学一学</h2>${speakButton(item.explanation)}</div>
       <div class="lesson-explain">
         <p class="section-label">要记住的话</p>
         <p class="explanation">${html(item.explanation)}</p>
       </div>
       <div class="examples">
         <p class="examples-lead">${examplesLead}</p>
-        ${letters}
-        ${examplesHint ? `<p class="examples-hint">${examplesHint}</p>` : ""}
-        <div class="example-list">${examples}</div>
+        <div class="example-list">${item.examples.map((example) => exampleMarkup(example)).join("")}</div>
       </div>
     </section>
-    ${hasPhonics ? phonicsMarkup(item, item.group.lessons, stageNumber("phonics")) : ""}
-    ${item.activity ? drawActivity(item.activity, stageNumber("activity")) : ""}
-    ${vocabulary ? lessonVocabularyMarkup(vocabulary, stageNumber("writing")) : ""}
-    <div class="cta-bar"><button class="button primary" type="button" data-action="quiz">${stageBadge(stageNumber("quiz"))}${icon("pencil")}做练习</button></div>
+    ${item.activity ? drawActivity(item.activity, 2) : ""}
+    <div class="cta-bar"><button class="button primary" type="button" data-action="quiz">${stageBadge(stages.length)}${icon("pencil")}做练习</button></div>
   </div>`;
-  if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item, (id) => go(`/lesson/${id}`));
-  if (vocabulary) mountLessonVocabulary(main.querySelector(".vocabulary-panel"), vocabulary);
 }
 
 function drawQuiz() {

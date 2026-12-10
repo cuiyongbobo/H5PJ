@@ -58,8 +58,10 @@ const upperChineseReading = {
 // Public-domain poems transcribed against this edition, including the textbook's excerpt boundaries.
 const upperClassics = {
   "cn-jiangnan": {
-    title: "江南", author: "汉乐府", page: 62,
+    title: "江南", titlePinyin: "jiāng nán", author: "汉乐府", page: 62,
     lines: ["江南可采莲，", "莲叶何田田。", "鱼戏莲叶间。", "鱼戏莲叶东，", "鱼戏莲叶西，", "鱼戏莲叶南，", "鱼戏莲叶北。"],
+    pinyin: ["jiāng nán kě cǎi lián", "lián yè hé tián tián", "yú xì lián yè jiān",
+      "yú xì lián yè dōng", "yú xì lián yè xī", "yú xì lián yè nán", "yú xì lián yè běi"],
   },
   "cn-upper-garden-1": {
     title: "咏鹅", author: "唐 · 骆宾王", page: 16,
@@ -68,13 +70,16 @@ const upperClassics = {
   "cn-upper-garden-4": {
     title: "悯农（其二）", author: "唐 · 李绅", page: 58,
     lines: ["锄禾日当午，", "汗滴禾下土。", "谁知盘中餐，", "粒粒皆辛苦。"],
+    pinyin: ["chú hé rì dāng wǔ", "hàn dī hé xià tǔ", "shuí zhī pán zhōng cān", "lì lì jiē xīn kǔ"],
   },
   "cn-upper-garden-6": {
     title: "古朗月行（节选）", author: "唐 · 李白", page: 82,
     lines: ["小时不识月，", "呼作白玉盘。", "又疑瑶台镜，", "飞在青云端。"],
+    pinyin: ["xiǎo shí bù shí yuè", "hū zuò bái yù pán", "yòu yí yáo tái jìng", "fēi zài qīng yún duān"],
   },
   "cn-upper-garden-8": {
     title: "风", author: "唐 · 李峤", page: 102,
     lines: ["解落三秋叶，", "能开二月花。", "过江千尺浪，", "入竹万竿斜。"],
+    pinyin: ["jiě luò sān qiū yè", "néng kāi èr yuè huā", "guò jiāng qiān chǐ làng", "rù zhú wàn gān xié"],
   },
 };

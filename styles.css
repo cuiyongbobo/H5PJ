@@ -149,24 +149,63 @@ h1, h2, h3, p { margin: 0; }
 .lesson-path ol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; margin: 0; padding: 0; list-style: none; }
 .lesson-path li { display: inline-flex; align-items: center; gap: 6px; font-size: .93rem; font-weight: 750; white-space: nowrap; }
 .lesson-path .stage-badge { width: 22px; height: 22px; font-size: .78rem; }
-.reading-book-link { text-decoration: none; }
-.reading-page { color: var(--muted); font-weight: 650; margin-bottom: 14px; }
-.reading-guide { display: grid; gap: 8px; font-size: 1.04rem; line-height: 1.7; }
-.reading-guide strong { color: var(--purple-dark); margin-right: .32em; }
-.reading-classic { margin-bottom: 16px; padding: clamp(12px, 3vw, 20px); border-radius: 16px; background: #faf7ff; }
-.reading-classic h3 { font-size: 1.3rem; margin-bottom: 3px; }
-.reading-classic p { color: var(--muted); }
-.reading-lines { display: grid; gap: 5px; max-width: 420px; }
-.reading-line { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 6px 9px; border: 1px solid #e8def8; border-radius: 10px; text-align: left; background: var(--surface); color: var(--purple-dark); font-size: 1.16rem; }
-.reading-line .icon { width: 17px; height: 17px; }
+.textbook-view { max-width: 800px; }
+.textbook-view > .textbook-return { color: #5a5145; padding-inline: 4px; }
+.textbook-sheet {
+  --book-ink: #8a491b;
+  --book-tint: #faebd9;
+  --book-rule: #e7ddcf;
+  --book-type: "Kaiti SC", KaiTi, "Songti SC", SimSun, serif;
+  padding: 0 clamp(18px, 6vw, 65px) clamp(18px, 4vw, 34px);
+  background: #fffefb;
+  border: 1px solid var(--book-rule);
+  color: #292522;
+}
+.textbook-phonics { --book-ink: #26625b; --book-tint: #e3f2ed; --book-rule: #d8e4df; }
+.textbook-heading { padding-block: clamp(18px, 3.8vw, 32px) clamp(19px, 4.2vw, 36px); }
+.textbook-unit { display: inline-block; padding: 5px 10px; background: var(--book-tint); color: var(--book-ink); font-size: .91rem; }
+.textbook-heading h1 { display: flex; align-items: center; justify-content: center; gap: .4em; margin-top: clamp(18px, 4vw, 30px); font: 700 clamp(1.9rem, 5vw, 3rem)/1.35 var(--book-type); text-align: center; }
+.textbook-heading h1 > [lang="zh-Latn"] { color: #245c88; letter-spacing: .065em; }
+.textbook-number { display: grid; flex: none; place-items: center; width: 33px; height: 33px; border: 1px solid currentColor; border-radius: 50%; background: var(--book-tint); color: var(--book-ink); font: 700 1.1rem/1 system-ui, sans-serif; }
+.textbook-sheet > .panel { margin: 0; padding: clamp(17px, 3.5vw, 28px) 0; border: 0; border-top: 1px solid var(--book-rule); border-radius: 0; background: transparent; }
+.textbook-sheet .panel-header h2 { color: var(--book-ink); font-size: 1.14rem; }
+.textbook-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 0; border: 0; background: transparent; color: var(--book-ink); text-decoration: underline; text-underline-offset: .2em; font-size: .94rem; }
+.textbook-link .icon { width: 17px; height: 17px; }
+.reading-guide { display: grid; gap: 10px; font-size: 1.08rem; line-height: 1.8; }
+.reading-guide strong { margin-right: .42em; color: var(--book-ink); font-size: .91em; }
+.reading-classic { margin: 16px 0 20px; text-align: center; }
+.reading-classic h3 { margin-bottom: .25em; font: 700 1.5rem/1.4 var(--book-type); }
+.classic-author { color: var(--muted); font-size: .94rem; }
+.reading-lines { margin: 10px 0 6px; font: 500 clamp(1.4rem, 4vw, 1.8rem)/1.85 var(--book-type); letter-spacing: .065em; }
+.textbook-heading rt, .reading-lines rt { color: var(--muted); font: 500 .47em/1.1 system-ui, sans-serif; letter-spacing: 0; }
+.reading-lines ruby { margin-inline: .07em; }
+.textbook-sheet .examples { margin-top: 14px; padding-top: 0; border: 0; }
+.textbook-sheet .example-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 5px 15px; }
+.textbook-sheet .example { min-height: 44px; padding: 6px 9px; border: 0; border-bottom: 1px solid var(--book-rule); border-radius: 0; background: transparent; color: #292522; }
+.textbook-sheet .example .icon { color: var(--book-ink); }
+.textbook-sheet .example.note { flex-basis: 100%; padding: 6px 0; border: 0; font-weight: 550; }
+.textbook-sheet .example-spell { background: transparent; color: var(--book-ink); }
+.textbook-sheet .character-button { border: 1px solid var(--book-rule); border-radius: 3px; background: #fffefa; color: #292522; font-family: var(--book-type); }
+.textbook-sheet .character-button[aria-pressed="true"] { border-color: var(--book-ink); background: var(--book-tint); }
+.textbook-sheet .character-button rt { color: var(--book-ink); font-family: system-ui, sans-serif; }
+.textbook-sheet .practice-modes, .textbook-sheet .sound-card {
+  border-color: var(--book-rule);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--book-ink);
+}
+.textbook-sheet .practice-modes button { color: var(--book-ink); border-radius: 4px; }
+.textbook-sheet .practice-modes button[aria-pressed="true"],
+.textbook-sheet .sound-card[aria-pressed="true"],
+.textbook-sheet .phonics-tools .button.primary { border-color: var(--book-rule); background: var(--book-tint); color: var(--book-ink); box-shadow: none; }
+.textbook-sheet .sound-poster { border-radius: 5px; background: var(--book-tint); color: var(--book-ink); }
+.textbook-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 13px; border-top: 1px solid var(--book-rule); color: var(--muted); font-size: .9rem; }
+.textbook-footer .button { border-color: var(--book-rule); border-radius: 5px; background: var(--book-tint); color: var(--book-ink); font-size: 1rem; }
 .lesson-explain { padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px; background: #f7f5fc; }
 .section-label { margin: 0 0 8px; color: var(--subject-ink); font-size: .87rem; font-weight: 800; }
 .explanation { font-size: clamp(1.1rem, 2.6vw, 1.34rem); line-height: 1.9; }
 .examples { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .examples-lead { margin: 0 0 10px; font-size: .95rem; font-weight: 750; color: var(--subject-ink); }
-.examples-hint { margin: 0 0 10px; color: var(--muted); font-size: .9rem; line-height: 1.6; }
-.lesson-letters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; padding: 8px 12px; border-radius: 12px; background: var(--purple-light); color: var(--purple-dark); font-size: .9rem; font-weight: 750; }
-.lesson-letters strong { font-size: 1.7rem; line-height: 1; font-weight: 800; font-variant-ligatures: none; }
 .example-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 9px; }
 .example { display: grid; gap: 3px; justify-items: center; align-content: center; min-height: 76px; padding: 10px; border: 1px solid var(--subject-border); border-radius: 15px; background: var(--subject-bg); color: var(--subject-ink); line-height: 1.5; font-weight: 740; text-align: center; font-size: clamp(1rem, 2vw, 1.25rem); }
 .example-word ruby { font-size: 1.9rem; ruby-position: over; }
@@ -220,7 +259,6 @@ h1, h2, h3, p { margin: 0; }
 .phonics-stage { display: grid; gap: 14px; }
 .phonics-stage > .button { justify-self: start; }
 .phonics-prompt { margin: 0; color: var(--muted); font-weight: 650; line-height: 1.5; }
-.phonics-intro { margin: 0 0 12px; padding: 8px 12px; border-radius: 11px; background: var(--purple-light); color: var(--purple-dark); font-size: .92rem; font-weight: 700; line-height: 1.55; }
 .sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); gap: 8px; }
 .sound-card { display: grid; place-items: center; align-content: center; gap: 4px; border: 2px solid #e4d7fb; border-radius: 14px; min-height: 58px; padding: 6px; background: #faf7ff; color: var(--purple-dark); }
 .sound-card strong { font-size: clamp(1.4rem, 4.6vw, 2.36rem); line-height: 1.12; font-variant-ligatures: none; }

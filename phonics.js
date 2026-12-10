@@ -190,9 +190,8 @@ function practiceModes(modes, active, type, label) {
   </div>`;
 }
 
-function phonicsMarkup(item, lessons, stage) {
+function phonicsMarkup(item, lessons) {
   const { cards, blend, singleVowels } = phonicsLessons[item.id];
-  const stageMark = stage ? `<span class="stage-badge" aria-hidden="true">${stage}</span>` : "";
   const modes = [["learn", singleVowels ? "认韵母" : "听一听"], ["quiz", "听音选"]];
   if (blend) modes.push(["blend", "拼一拼"]);
   if (singleVowels) modes.push(["tones", "练声调"]);
@@ -203,14 +202,13 @@ function phonicsMarkup(item, lessons, stage) {
   return `
     <section class="panel phonics-panel" aria-labelledby="phonics-heading">
       <div class="panel-header">
-        <h2 id="phonics-heading">${stageMark}拼一拼 · 练一练</h2>
+        <h2 id="phonics-heading">拼音练习</h2>
         <label class="practice-select">换一课
           <select data-phonics-lesson>${lessons.filter((entry) => phonicsLessons[entry.id]).map((entry) =>
             `<option value="${entry.id}"${entry.id === item.id ? " selected" : ""}>${entry.number}　${entry.title}</option>`).join("")}
           </select>
         </label>
       </div>
-      <p class="phonics-intro">这里是练习区：听一听、拼一拼、选一选，选错可以再试。</p>
       ${practiceModes(modes, "learn", "phonics", "拼音练习")}
       <div class="phonics-stage" data-phonics-view="learn">
         <div class="sound-grid" role="group" aria-label="选择要练的拼音">
