@@ -568,10 +568,11 @@ function cancelSpeech() {
 function playRecording(key, button, rate = 1) {
   cancelSpeech();
   const file = key.includes(".") ? key : `${key}.mp3`;
-  const audio = new Audio(`./assets/pinyin/${file}`);
+  const audio = new Audio(`./assets/pinyin/${file}?v=20261211`);
   recording = { audio, button };
   audio.defaultPlaybackRate = rate;
   audio.playbackRate = rate;
+  audio.preservesPitch = true;
   button.dataset.playing = "";
 
   function finish() {

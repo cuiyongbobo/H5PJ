@@ -1,5 +1,9 @@
 # 普通话示范音频
 
-本目录收录使用 `zh-CN-XiaoyiNeural` 统一生成的普通话音节与例字示范音频，与全站讲解、例词、练习及书写提示音保持同一音色（`f.m4a` 为纯清擦音 `/f/`）。文件名末尾的 1–4 对应普通话四声。
+「学拼音」使用 Chen Wang（王琛）为 audio-cmn / zh_syllabs 项目录制的普通话音节。© 2013 Wang Chen、Lopez Hugo、Vion Nicolas。所用原始 MP3 的署名元数据标明 CC BY-SA 3.0。文件名末尾的 1–4 对应普通话四声。
 
-声母按教材的呼读音示范，统一用第一声：`ri1.mp3` 是声母 r 的呼读音 `rī`（教材要求「日」读成第一声再轻短一些），`ri4.mp3` 只读例字「日 rì」，两者不能混用。
+音频取自固定版本的 `64k/syllabs/cmn-{音节及声调}.mp3`。所用 MP3 仅移去了文件名前缀，录音及原始署名信息均保留。网页以 0.8 倍速播放并保留音高。[音频源文件](https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
+声母示范使用呼读音，例字使用完整的带调音节，例如 `ri1.mp3` 示范声母 r 的呼读音，`ri4.mp3` 对应例字「日 rì」。`f.m4a` 沿用已有的纯清擦音 /f/ 示范。韵母 iu、ui、un 自成音节时分别使用 you、wei、wen 的读音。
+
+`ong1.wav` 于 2026-12-11 从同一来源的 `cmn-hong1.mp3` 截取，移除 h 的擦音段，保留 0.315–0.600 秒的韵母段，前后加入短静音及 3 毫秒淡入淡出。它示范的是 ong [ʊŋ]，按 CC BY-SA 3.0 提供。截取后的 WAV 不携带原 MP3 标签，作者署名及来源由本文件保留。

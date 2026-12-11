@@ -152,9 +152,9 @@ const letterRecordings = {
   y: "yi1", w: "wu1",
   ai: "ai1", ei: "ei1", ui: "wei1",
   ao: "ao1", ou: "ou1", iu: "you1",
-  ie: "ye1", "üe": "yue1", er: "er2",
+  ie: "ye1", "üe": "yue1", er: "er1",
   an: "an1", en: "en1", in: "yin1", un: "wen1", "ün": "yun1",
-  ang: "ang1", eng: "eng1", ing: "ying1", ong: "weng1",
+  ang: "ang1", eng: "eng1", ing: "ying1", ong: "ong1.wav",
 };
 const toneCues = [
   ["一声", "平平走", "level"],

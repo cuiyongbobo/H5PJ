@@ -11,10 +11,10 @@
 
 ## 拼音和笔顺练习
 
-- 首页「学拼音」从 `a o e` 开始。上册 14 课的韵母、例字、声调、拼读和听辨录音统一以 0.8 倍速播放。练声母时，听示例字的开头。
+- 首页「学拼音」从 `a o e` 开始。上册 14 课的韵母、例字、声调、拼读和听辨录音统一以 0.8 倍速播放。声母提供呼读音示范，例字另有完整的带调读音。
 - 语文课末的「写一写」按上册书末字表分列会认字和会写字，保留各课标注的拼音。点一个字即可看笔顺、跟着写或独立写。「自己写」支持安静自由书写，笔画统一显示，纠错语音和提示均关闭。
-- [阅读课文音频](assets/reading/README.md)按教材原文合成普通话慢读，音色与拼音示范一致。
-- 拼音练习和已收录的生字字音使用项目自带的普通话录音。[录音来源与授权](assets/pinyin/README.md)
+- [阅读课文音频](assets/reading/README.md)按教材原文合成普通话慢读。
+- 拼音练习和已收录的生字字音使用项目自带的普通话录音。拼音示范已按音节、四声和录音标签核对，声母呼读音与例字读音分别提供。[录音来源与授权](assets/pinyin/README.md)
 - 讲解和题目里出现的拼音字母、带调韵母不能直接交给中文语音合成：字母会被念成英文字母名，`ǐ`、`ǜ` 一类符号会被整段跳过。这些句子另有一份按教材呼读音写成的中文朗读稿，放在 `assets/speech-map.js` 的 `speechReadings`，屏幕上的教材文字不变。声母按教材读呼读音，例如 r 读第一声的 `rī`，不是「日」的第四声；算式中的加、减、等号也改读汉字。
 - 听辨和笔顺交互参考了 Pinyin Trainer 与 Hanzi Writer。[Pinyin Trainer](https://www.trainchinese.com/v2/viewApps.php?tcLanguage=en) · [Hanzi Writer](https://hanziwriter.org/docs.html)
 - 笔形和笔顺来自 Hanzi Writer Data 2.0.1，源数据由 Make Me a Hanzi 从文鼎字形整理。项目将所用汉字的中心线换算到网页田字格坐标。[数据来源](https://github.com/chanind/hanzi-writer-data) · [文鼎公众授权](assets/ARPHICPL.TXT)
