@@ -13,6 +13,7 @@ const iconPaths = {
   listen: '<path d="M3 9v6h4l5 4V5L7 9zm12 .4a4 4 0 0 1 0 5.2m2.7-7.7a7.5 7.5 0 0 1 0 10.2"/>',
   pencil: '<path d="m4 16 11-11a2.8 2.8 0 0 1 4 4L8 20l-5 1zm9-9 4 4"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
+  "arrow-left": '<path d="m12 5-7 7 7 7M5 12h14"/>',
 };
 
 function icon(name) {
@@ -245,8 +246,12 @@ function speakButton(message, label = "听一听", extraClass = "button secondar
   return `<button type="button" class="${extraClass}" data-action="speak" data-speech="${html(message)}">${icon("listen")}${label}</button>`;
 }
 
+function courseBackButton() {
+  return `<button class="button course-back" type="button" data-action="course-home" aria-label="返回课程">${icon("arrow-left")}</button>`;
+}
+
 function lessonHeader(item) {
-  return `<button class="button ghost" type="button" data-action="course-home">返回课程</button>
+  return `${courseBackButton()}
     <div class="page-heading ${item.group.subject}">
       <div class="course-kicker">${item.group.course.name} · ${item.group.label} · ${item.unitTitle}</div>
       <h1 tabindex="-1" data-view-heading>${item.number ? `${item.number}　` : ""}${item.title}</h1>
@@ -368,7 +373,7 @@ function drawTextbookLesson(item, reading) {
   const hasPhonics = Object.hasOwn(phonicsLessons, item.id);
   const vocabulary = lessonCharacters[item.id];
   main.innerHTML = `<div class="page-view chinese textbook-view">
-    <button class="button ghost textbook-return" type="button" data-action="course-home">返回课程</button>
+    ${courseBackButton()}
     <article class="textbook-sheet${hasPhonics ? " textbook-phonics" : ""}" aria-labelledby="textbook-title">
       ${textbookHeading(item, hasPhonics)}
       ${readingMarkup(item, reading)}
@@ -498,7 +503,7 @@ function advanceQuiz() {
       <h1 tabindex="-1" data-view-heading>${earned ? "收获一颗星星！" : "复习完成！"}</h1>
       <p>“${item.title}”的 ${item.questions.length} 道题都答对啦！</p>
       <div class="cta-bar">
-        <button type="button" class="button secondary" data-action="course-home">返回课程</button>
+        ${courseBackButton()}
         ${next ? `<button type="button" class="button primary" data-action="lesson" data-value="${next.id}">学下一课</button>` : '<button type="button" class="button primary" data-action="progress">看看我的星星</button>'}
       </div>
     </section>
