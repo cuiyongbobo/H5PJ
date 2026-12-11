@@ -192,7 +192,7 @@ function practiceModes(modes, active, type, label) {
 
 function phonicsMarkup(item) {
   const { cards, blend, singleVowels } = phonicsLessons[item.id];
-  const modes = [["learn", singleVowels ? "认韵母" : "听一听"], ["quiz", "听音选"]];
+  const modes = [["learn", singleVowels ? "认韵母" : "听一听"]];
   if (blend) modes.push(["blend", "拼一拼"]);
   if (singleVowels) modes.push(["tones", "练声调"]);
   const soundButtons = (attribute) => cards.map(([symbol], index) => `
@@ -219,7 +219,7 @@ function phonicsMarkup(item) {
           </div>
         </div>
       </div>
-      <div class="phonics-stage" data-phonics-view="quiz" data-phonics-practice hidden></div>
+      ${singleVowels ? '<div class="phonics-stage" data-phonics-view="quiz" data-phonics-practice hidden></div>' : ""}
       ${blend ? `
         <div class="phonics-stage" data-phonics-view="blend" hidden>
           <div class="blend-slots" aria-label="拼读结果"><span data-first-slot>声母</span><span aria-hidden="true">＋</span><span data-last-slot>韵母</span><span aria-hidden="true">＝</span><strong data-blend-result>？</strong></div>
@@ -241,7 +241,7 @@ function phonicsMarkup(item) {
 }
 
 function mountPhonics(panel, item) {
-  const { cards, blend, kind, singleVowels } = phonicsLessons[item.id];
+  const { cards, blend, singleVowels } = phonicsLessons[item.id];
   const choices = panel.querySelector("[data-phonics-practice]");
   const soundPlay = panel.querySelector("[data-sound-play]");
   const toneGrid = panel.querySelector("[data-tone-grid]");
@@ -252,12 +252,11 @@ function mountPhonics(panel, item) {
   const blendButtons = [...panel.querySelectorAll("[data-blend]")];
   let soundIndex = 0;
   let questions = [];
-  let quizKind;
+  const quizKind = "声调";
   let order = [];
   let questionIndex = 0;
   let solved = false;
   let blendStep = 0;
-  let quizUsesTones = false;
 
   function setMode(mode, active = mode) {
     cancelSpeech();
@@ -303,14 +302,9 @@ function mountPhonics(panel, item) {
 
   function quizActions(finished = false) {
     return `<div class="phonics-tools">
-      <button class="button primary" type="button" ${finished && quizUsesTones ? "data-ear-tones" : "data-ear-start"}>${icon("listen")}${finished ? "再练一轮" : "开始听音"}</button>
-      ${finished && quizUsesTones ? '<button class="button secondary" type="button" data-ear-change-vowel>换个韵母</button>' : ""}
+      <button class="button primary" type="button" data-ear-tones>${icon("listen")}${finished ? "再练一轮" : "开始听音"}</button>
+      ${finished ? '<button class="button secondary" type="button" data-ear-change-vowel>换个韵母</button>' : ""}
     </div>`;
-  }
-
-  function resetEar() {
-    quizUsesTones = false;
-    choices.innerHTML = `<p class="phonics-prompt">听一段录音，选出对应的${kind}。</p>${quizActions()}`;
   }
 
   function drawEar() {
@@ -339,17 +333,11 @@ function mountPhonics(panel, item) {
     playQuestion(play);
   }
 
-  function startEar(useTones) {
-    setMode("quiz", useTones ? "tones" : "quiz");
-    quizUsesTones = useTones;
-    quizKind = useTones ? "声调" : kind;
-    questions = useTones
-      ? vowelToneSamples(cards[soundIndex][0]).map(({ label, tone, cue, key }) => ({
-        label, syllable: label, tone, key, hint: `留意声音怎么走：${cue}。`,
-      }))
-      : cards.map(([label, , , , , hint], index) => ({
-        label, syllable: label, key: letterRecording(index), hint,
-      }));
+  function startEar() {
+    setMode("quiz", "tones");
+    questions = vowelToneSamples(cards[soundIndex][0]).map(({ label, tone, cue, key }) => ({
+      label, syllable: label, tone, key, hint: `留意声音怎么走：${cue}。`,
+    }));
     order = questions.map((_, index) => index);
     for (let index = order.length - 1; index > 0; index -= 1) {
       const other = Math.floor(Math.random() * (index + 1));
@@ -425,13 +413,11 @@ function mountPhonics(panel, item) {
   }
 
   selectSound(0);
-  resetEar();
   panel.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
     const data = button.dataset;
     if (data.phonicsMode) {
-      if (data.phonicsMode === "quiz" && quizUsesTones) resetEar();
       setMode(data.phonicsMode);
     }
     if ("earChangeVowel" in data) {
@@ -449,7 +435,7 @@ function mountPhonics(panel, item) {
     if ("soundPlay" in data) playRecording(letterRecording(soundIndex), button, phonicsPlaybackRate);
     if ("soundExample" in data) playRecording(cards[soundIndex][4], button, phonicsPlaybackRate);
     if (data.toneAudio) playRecording(data.toneAudio, button, phonicsPlaybackRate);
-    if ("earStart" in data || "earTones" in data) startEar("earTones" in data);
+    if ("earTones" in data) startEar();
     if ("earPlay" in data) playQuestion(button);
     if ("earHint" in data && !solved) hintEar(false);
     if ("earAnswer" in data) answerEar(button);
