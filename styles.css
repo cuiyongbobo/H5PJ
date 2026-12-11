@@ -166,10 +166,8 @@ h1, h2, h3, p { margin: 0; }
 .textbook-sheet .panel-header h2 { color: var(--book-ink); font-size: 1.14rem; }
 .textbook-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 0; border: 0; background: transparent; color: var(--book-ink); text-decoration: underline; text-underline-offset: .2em; font-size: .94rem; }
 .textbook-link .icon { width: 17px; height: 17px; }
-.reading-guide { display: grid; gap: 10px; font-size: 1.08rem; line-height: 1.8; }
-.reading-guide strong { margin-right: .42em; color: var(--book-ink); font-size: .91em; }
 .textbook-heading rt { color: var(--muted); font: 500 .47em/1.1 system-ui, sans-serif; }
-.textbook-pages { display: grid; gap: 12px; margin-bottom: 20px; }
+.textbook-pages { display: grid; gap: 12px; }
 .textbook-page { display: grid; align-content: center; justify-items: center; gap: 8px; aspect-ratio: 521.575 / 737.008; border: 1px solid var(--book-rule); background: #fff; }
 .textbook-page img { display: block; width: 100%; height: auto; }
 .reading-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; margin-bottom: 16px; color: var(--book-ink); }

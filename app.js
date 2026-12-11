@@ -345,10 +345,6 @@ function readingMarkup(item, entry) {
       <div class="textbook-page">
         <img src="./assets/textbook/p${String(page).padStart(3, "0")}.jpg" alt="${html(item.title)}，课本第 ${page} 页" loading="lazy">
       </div>`).join("")}</div>
-    <div class="reading-guide">
-      <p><strong>跟着读</strong> ${html(entry.guide)}</p>
-      ${entry.task ? `<p><strong>读完试一试</strong> ${html(entry.task)}</p>` : ""}
-    </div>
   </section>`;
 }
 
