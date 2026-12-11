@@ -370,7 +370,7 @@ function drawTextbookLesson(item, reading) {
     <article class="textbook-sheet${hasPhonics ? " textbook-phonics" : ""}" aria-labelledby="textbook-title">
       ${textbookHeading(item, hasPhonics)}
       ${readingMarkup(item, reading)}
-      ${hasPhonics ? phonicsMarkup(item, item.group.lessons) : ""}
+      ${hasPhonics ? phonicsMarkup(item) : ""}
       ${vocabulary ? lessonVocabularyMarkup(vocabulary) : ""}
       <footer class="textbook-footer">
         <span>课本第 ${reading.page} 页</span>
@@ -390,7 +390,7 @@ function drawTextbookLesson(item, reading) {
     });
     narration.addEventListener("error", () => announce("课文朗读暂时无法播放，请刷新页面后再试。"));
   }
-  if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item, (id) => go(`/lesson/${id}`));
+  if (hasPhonics) mountPhonics(main.querySelector(".phonics-panel"), item);
   if (vocabulary) mountLessonVocabulary(main.querySelector(".vocabulary-panel"), vocabulary);
 }
 

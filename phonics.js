@@ -190,7 +190,7 @@ function practiceModes(modes, active, type, label) {
   </div>`;
 }
 
-function phonicsMarkup(item, lessons) {
+function phonicsMarkup(item) {
   const { cards, blend, singleVowels } = phonicsLessons[item.id];
   const modes = [["learn", singleVowels ? "认韵母" : "听一听"], ["quiz", "听音选"]];
   if (blend) modes.push(["blend", "拼一拼"]);
@@ -203,11 +203,6 @@ function phonicsMarkup(item, lessons) {
     <section class="panel phonics-panel" aria-labelledby="phonics-heading">
       <div class="panel-header">
         <h2 id="phonics-heading">拼音练习</h2>
-        <label class="practice-select">换一课
-          <select data-phonics-lesson>${lessons.filter((entry) => phonicsLessons[entry.id]).map((entry) =>
-            `<option value="${entry.id}"${entry.id === item.id ? " selected" : ""}>${entry.number}　${entry.title}</option>`).join("")}
-          </select>
-        </label>
       </div>
       ${practiceModes(modes, "learn", "phonics", "拼音练习")}
       <div class="phonics-stage" data-phonics-view="learn">
@@ -245,7 +240,7 @@ function phonicsMarkup(item, lessons) {
     </section>`;
 }
 
-function mountPhonics(panel, item, onPickLesson) {
+function mountPhonics(panel, item) {
   const { cards, blend, kind, singleVowels } = phonicsLessons[item.id];
   const choices = panel.querySelector("[data-phonics-practice]");
   const soundPlay = panel.querySelector("[data-sound-play]");
@@ -431,7 +426,6 @@ function mountPhonics(panel, item, onPickLesson) {
 
   selectSound(0);
   resetEar();
-  panel.querySelector("[data-phonics-lesson]").addEventListener("change", (event) => onPickLesson(event.target.value));
   panel.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
