@@ -73,14 +73,6 @@ h1, h2, h3, p { margin: 0; }
 .button.course-back .icon { width: 28px; height: 28px; stroke-width: 2.5; }
 .button.course-back:active { background: #e4d8fb; }
 
-.practice-links { display: grid; margin-top: 16px; }
-.practice-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 76px; padding: 10px 15px; text-align: left; border: 1px solid var(--line); border-radius: 17px; background: #fff; color: var(--link-ink); }
-.phonics-link { --link-ink: var(--purple-dark); --link-accent: var(--purple-light); }
-.practice-link-icon { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px; font-size: 1.65rem; font-weight: 800; background: var(--link-accent); }
-.practice-link strong, .practice-link small { display: block; }
-.practice-link strong { font-size: 1.12rem; }
-.practice-link small { margin-top: 3px; color: var(--muted); font-size: .88rem; line-height: 1.4; }
-
 .catalog { margin-top: 28px; }
 .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
 .section-heading h2, .course-heading h2 { font-size: clamp(1.38rem, 2.5vw, 1.68rem); letter-spacing: -.035em; }
@@ -345,7 +337,6 @@ progress::-moz-progress-bar { background: var(--subject-strong); border-radius: 
   .subject-card:hover { border-color: var(--subject-strong); }
   .lesson-row:hover { border-color: #bca4eb; }
   .example:is(button):hover, .option:not(:disabled):hover { border-color: #a783dd; }
-  .practice-link:hover { border-color: var(--link-ink); }
 }
 
 @media (max-width: 990px) {
@@ -381,11 +372,6 @@ progress::-moz-progress-bar { background: var(--subject-strong); border-radius: 
   .hero-art img { width: 125%; height: 100%; bottom: -4%; left: -19%; }
   .hero-tag { font-size: .76rem; padding: 5px 7px; }
   .catalog { margin-top: 20px; }
-  .practice-links { margin-top: 12px; }
-  .practice-link { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 8px; }
-  .practice-link > .icon { display: none; }
-  .practice-link-icon { width: 31px; height: 31px; border-radius: 8px; font-size: 1.22rem; }
-  .practice-link small { font-size: .79rem; }
   .writing-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .tone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .subject-grid { gap: 8px; }

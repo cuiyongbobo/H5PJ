@@ -210,13 +210,6 @@ function drawHome(group) {
       </div>
       <div class="hero-art"><img src="./assets/reading-rabbit.webp" alt="" width="850" height="567"></div>
     </section>
-    <section class="practice-links" aria-label="语文专项练习">
-      <button class="practice-link phonics-link" type="button" data-action="lesson" data-value="cn-aoe">
-        <span class="practice-link-icon" aria-hidden="true">a</span>
-        <span><strong>学拼音</strong><small>从 a o e 开始，听音认字母</small></span>
-        ${icon("play-circle")}
-      </button>
-    </section>
     <section class="catalog" aria-labelledby="catalog-heading">
       <div class="section-heading">
         <h2 id="catalog-heading">选一门课</h2>
