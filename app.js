@@ -239,12 +239,13 @@ function speakButton(message, label = "听一听", extraClass = "button secondar
   return `<button type="button" class="${extraClass}" data-action="speak" data-speech="${html(message)}">${icon("listen")}${label}</button>`;
 }
 
-function courseBackButton() {
-  return `<button class="button course-back" type="button" data-action="course-home" aria-label="返回课程">${icon("arrow-left")}</button>`;
+function courseBackButton(sticky = false) {
+  const button = `<button class="button course-back" type="button" data-action="course-home" aria-label="返回课程">${icon("arrow-left")}</button>`;
+  return sticky ? `<div class="course-navigation">${button}</div>` : button;
 }
 
 function lessonHeader(item) {
-  return `${courseBackButton()}
+  return `${courseBackButton(true)}
     <div class="page-heading ${item.group.subject}">
       <div class="course-kicker">${item.group.course.name} · ${item.group.label} · ${item.unitTitle}</div>
       <h1 tabindex="-1" data-view-heading>${item.number ? `${item.number}　` : ""}${item.title}</h1>
@@ -362,7 +363,7 @@ function drawTextbookLesson(item, reading) {
   const hasPhonics = Object.hasOwn(phonicsLessons, item.id);
   const vocabulary = lessonCharacters[item.id];
   main.innerHTML = `<div class="page-view chinese textbook-view">
-    ${courseBackButton()}
+    ${courseBackButton(true)}
     <article class="textbook-sheet${hasPhonics ? " textbook-phonics" : ""}" aria-labelledby="textbook-title">
       ${textbookHeading(item, hasPhonics)}
       ${readingMarkup(item, reading)}

@@ -128,7 +128,17 @@ h1, h2, h3, p { margin: 0; }
 
 .page-view { max-width: 870px; margin: 0 auto; }
 .page-view > .button.ghost { margin-bottom: 8px; }
-.page-view > .course-back { margin-bottom: 12px; }
+.course-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-block: max(8px, env(safe-area-inset-top)) 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--background);
+}
 .page-heading { display: grid; gap: 8px; margin-bottom: 18px; }
 .page-heading h1 { font-size: clamp(1.85rem, 4.5vw, 2.9rem); line-height: 1.18; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .page-heading p { color: var(--muted); line-height: 1.65; }
