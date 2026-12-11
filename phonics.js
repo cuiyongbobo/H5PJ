@@ -219,7 +219,6 @@ function phonicsMarkup(item) {
           </div>
         </div>
       </div>
-      ${singleVowels ? '<div class="phonics-stage" data-phonics-view="quiz" data-phonics-practice hidden></div>' : ""}
       ${blend ? `
         <div class="phonics-stage" data-phonics-view="blend" hidden>
           <div class="blend-slots" aria-label="拼读结果"><span data-first-slot>声母</span><span aria-hidden="true">＋</span><span data-last-slot>韵母</span><span aria-hidden="true">＝</span><strong data-blend-result>？</strong></div>
@@ -235,14 +234,12 @@ function phonicsMarkup(item) {
           <div class="sound-grid" role="group" aria-label="选择要练声调的韵母">${soundButtons("tone-vowel")}</div>
           <p class="phonics-prompt">选一个韵母，再从一声到四声点着听。</p>
           <div class="tone-grid" data-tone-grid role="group" aria-label="对比同一个韵母的四声"></div>
-          <button class="button primary" type="button" data-ear-tones>${icon("listen")}听音选声调</button>
         </div>` : ""}
     </section>`;
 }
 
 function mountPhonics(panel, item) {
   const { cards, blend, singleVowels } = phonicsLessons[item.id];
-  const choices = panel.querySelector("[data-phonics-practice]");
   const soundPlay = panel.querySelector("[data-sound-play]");
   const toneGrid = panel.querySelector("[data-tone-grid]");
   const blendPlay = panel.querySelector("[data-blend-play]");
@@ -251,17 +248,12 @@ function mountPhonics(panel, item) {
   const blendFeedback = panel.querySelector("[data-blend-feedback]");
   const blendButtons = [...panel.querySelectorAll("[data-blend]")];
   let soundIndex = 0;
-  let questions = [];
-  const quizKind = "声调";
-  let order = [];
-  let questionIndex = 0;
-  let solved = false;
   let blendStep = 0;
 
-  function setMode(mode, active = mode) {
+  function setMode(mode) {
     cancelSpeech();
     for (const button of panel.querySelectorAll("[data-phonics-mode]")) {
-      button.setAttribute("aria-pressed", button.dataset.phonicsMode === active);
+      button.setAttribute("aria-pressed", button.dataset.phonicsMode === mode);
     }
     for (const view of panel.querySelectorAll("[data-phonics-view]")) view.hidden = view.dataset.phonicsView !== mode;
   }
@@ -293,89 +285,6 @@ function mountPhonics(panel, item) {
   function letterRecording(index) {
     const [symbol, , , , key] = cards[index];
     return letterRecordings[symbol] ?? key;
-  }
-
-  function playQuestion(button) {
-    const target = questions[order[questionIndex]];
-    playRecording(target.key, button, phonicsPlaybackRate);
-  }
-
-  function quizActions(finished = false) {
-    return `<div class="phonics-tools">
-      <button class="button primary" type="button" data-ear-tones>${icon("listen")}${finished ? "再练一轮" : "开始听音"}</button>
-      ${finished ? '<button class="button secondary" type="button" data-ear-change-vowel>换个韵母</button>' : ""}
-    </div>`;
-  }
-
-  function drawEar() {
-    if (questionIndex === order.length) {
-      choices.innerHTML = `<p class="phonics-prompt" role="status">这一轮 ${order.length} 题都答对啦！</p>${quizActions(true)}`;
-      choices.querySelector("button").focus({ preventScroll: true });
-      return;
-    }
-    solved = false;
-    choices.innerHTML = `
-      <div class="quiz-progress">
-        <span>第 ${questionIndex + 1} / ${order.length} 题</span>
-        <div class="step-dots" aria-hidden="true">${order.map((_, index) => `<span class="${index < questionIndex ? "on" : ""}"></span>`).join("")}</div>
-      </div>
-      <div class="ear-listen">
-        <button class="button primary" type="button" data-ear-play>${icon("listen")}再听一次</button>
-        <button class="button ghost" type="button" data-ear-hint>给个提示</button>
-      </div>
-      <div class="phonics-tools ear-options" role="group" aria-label="选择${quizKind}">
-        ${questions.map(({ label }, index) => `<button type="button" class="option phonics-option" data-ear-answer="${index}" lang="zh-Latn" aria-label="${label}">${pinyinDisplay(label)}</button>`).join("")}
-      </div>
-      <p class="phonics-feedback" data-ear-feedback role="status">听一听，再点对应的${quizKind}。</p>
-      <button class="button primary ear-next" type="button" data-ear-next hidden></button>`;
-    const play = choices.querySelector("[data-ear-play]");
-    play.focus({ preventScroll: true });
-    playQuestion(play);
-  }
-
-  function startEar() {
-    setMode("quiz", "tones");
-    questions = vowelToneSamples(cards[soundIndex][0]).map(({ label, tone, cue, key }) => ({
-      label, syllable: label, tone, key, hint: `留意声音怎么走：${cue}。`,
-    }));
-    order = questions.map((_, index) => index);
-    for (let index = order.length - 1; index > 0; index -= 1) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [order[index], order[other]] = [order[other], order[index]];
-    }
-    questionIndex = 0;
-    drawEar();
-  }
-
-  function hintEar(retry) {
-    const target = questions[order[questionIndex]];
-    const feedback = choices.querySelector("[data-ear-feedback]");
-    const hint = target.char ? `听到的是「${target.char}」。${target.hint}` : target.hint;
-    feedback.textContent = retry ? "再听一遍，还有别的选项可以试。" : hint;
-    feedback.dataset.tone = "hint";
-  }
-
-  function answerEar(button) {
-    if (solved) return;
-    const answer = Number(button.dataset.earAnswer);
-    if (order[questionIndex] !== answer) {
-      button.classList.add("is-incorrect");
-      hintEar(true);
-      return;
-    }
-    solved = true;
-    button.classList.add("is-correct");
-    const target = questions[answer];
-    const feedback = choices.querySelector("[data-ear-feedback]");
-    const result = target.char ? `「${target.char}」读` : "听到的是";
-    feedback.innerHTML = `选对啦！${result} <span lang="zh-Latn">${pinyinDisplay(target.syllable)}</span>${target.tone ? `，${target.tone}` : ""}。`;
-    feedback.dataset.tone = "success";
-    const next = choices.querySelector("[data-ear-next]");
-    next.textContent = questionIndex + 1 === order.length ? "完成听音" : "下一题";
-    next.hidden = false;
-    next.focus({ preventScroll: true });
-    choices.querySelector("[data-ear-hint]").disabled = true;
-    choices.querySelectorAll("[data-ear-answer]").forEach((option) => { option.disabled = true; });
   }
 
   function pickBlend(index, button) {
@@ -420,10 +329,6 @@ function mountPhonics(panel, item) {
     if (data.phonicsMode) {
       setMode(data.phonicsMode);
     }
-    if ("earChangeVowel" in data) {
-      setMode("tones");
-      panel.querySelector('[data-tone-vowel][aria-pressed="true"]').focus({ preventScroll: true });
-    }
     if ("toneVowel" in data) {
       cancelSpeech();
       selectSound(Number(data.toneVowel));
@@ -435,15 +340,6 @@ function mountPhonics(panel, item) {
     if ("soundPlay" in data) playRecording(letterRecording(soundIndex), button, phonicsPlaybackRate);
     if ("soundExample" in data) playRecording(cards[soundIndex][4], button, phonicsPlaybackRate);
     if (data.toneAudio) playRecording(data.toneAudio, button, phonicsPlaybackRate);
-    if ("earTones" in data) startEar();
-    if ("earPlay" in data) playQuestion(button);
-    if ("earHint" in data && !solved) hintEar(false);
-    if ("earAnswer" in data) answerEar(button);
-    if ("earNext" in data) {
-      cancelSpeech();
-      questionIndex += 1;
-      drawEar();
-    }
     if ("blend" in data) pickBlend(Number(data.blend), button);
     if ("blendReset" in data) resetBlend();
     if ("blendPlay" in data) playRecording(blend[3], button, phonicsPlaybackRate);

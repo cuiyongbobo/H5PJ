@@ -257,7 +257,6 @@ h1, h2, h3, p { margin: 0; }
 .sound-example { display: flex; flex-wrap: wrap; align-items: end; gap: 2px 7px; color: var(--purple-dark); font-weight: 700; }
 .sound-example ruby { font-size: 1.45rem; }
 .sound-example rt { font-size: .9rem; }
-.ear-listen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border: 1px solid #e9defb; border-radius: 14px; background: #faf7ff; }
 .tone-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tone-card { display: grid; place-items: center; gap: 3px; min-height: 83px; background: #fff5ec; border: 1px solid #f1d8c9; border-radius: 13px; color: var(--warm-ink); padding: 7px 5px; line-height: 1.25; text-align: center; }
 .tone-card strong { font-size: 1.12rem; }
@@ -276,7 +275,6 @@ h1, h2, h3, p { margin: 0; }
 .blend-slots [data-first-slot], .blend-slots [data-last-slot], .blend-slots strong { display: grid; place-items: center; min-width: 57px; min-height: 54px; padding: 4px; border-radius: 12px; background: var(--purple-light); color: var(--purple-dark); font-weight: 750; }
 .phonics-option { min-width: 57px; min-height: 49px; font-size: 1.23rem; }
 .phonics-option:disabled { opacity: .75; cursor: default; }
-.ear-options .option { flex: 1 0 56px; width: auto; text-align: center; font-size: 1.32rem; min-height: 56px; }
 .phonics-stage .phonics-feedback { margin: 0; }
 .counter-game { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 13px; }
 .count-star { display: grid; place-items: center; width: 51px; height: 54px; border: 1px solid #ddc9a0; background: #fff5dc; color: #8a5715; border-radius: 13px; font-size: 1.35rem; font-weight: 800; }
